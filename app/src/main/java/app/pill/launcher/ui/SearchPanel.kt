@@ -27,9 +27,10 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.lazy.LazyRow
-import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -72,10 +73,12 @@ private const val ContentLag = 150
 private val CardShape = RoundedCornerShape(28.dp)
 
 /**
- * Finds installed apps by name. A floating card below the bar: pick letters from the
- * strip with Left / Right and OK (no keyboard needed), or type with the TV keyboard (OK
- * on the field opens it), then go down to the matches. Letters that match no app are dimmed. [onSystemSearch], when the
- * TV has a system search (Google / Assistant), adds a shortcut to it.
+ * Finds installed apps by name. A floating card below the bar: the search field on top,
+ * a grid of letters on the left (seven to a row, so any letter is a few presses away; OK
+ * adds one, no keyboard needed) and the matches on the right, filling in as letters are
+ * added (Right from the grid's edge reaches them). OK on the field opens the TV keyboard.
+ * Letters that match no app are dimmed. [onSystemSearch], when the TV has a system search
+ * (Google / Assistant), adds a shortcut to it under the letters.
  */
 @Composable
 fun SearchPanel(
@@ -129,43 +132,56 @@ fun SearchPanel(
                         ),
                 ) {
                     SearchField(query, { query = it }, Modifier.focusRequester(field))
-                    Spacer(Modifier.height(12.dp))
-                    LetterStrip(
-                        next = remember(query, apps) { nextLetters(apps.map { it.label }, query) },
-                        onKey = { key ->
-                            query = when (key) {
-                                DeleteKey -> query.dropLast(1)
-                                SpaceKey -> if (query.isEmpty() || query.endsWith(" ")) query else "$query "
-                                else -> query + key.lowercase()
-                            }
-                        },
-                        firstFocus = strip,
-                    )
                     Spacer(Modifier.height(14.dp))
-
-                    when {
-                        query.isBlank() -> Hint(tr("Pick letters above, or OK on the search field for the keyboard"))
-                        matches.isEmpty() -> Hint(tr("No apps match “%1\$s”", query.trim()))
-                        else -> LazyRow(
-                            contentPadding = PaddingValues(horizontal = 4.dp),
-                            horizontalArrangement = Arrangement.spacedBy(4.dp),
-                        ) {
-                            items(matches, key = { it.pkg }) { app ->
-                                AppTile(
-                                    app = app,
-                                    iconSize = 84.dp,
-                                    showPinBadge = app.pkg in pins,
-                                    onOpen = { onOpen(app) },
-                                    onMenu = { held -> onMenu(app, held) },
-                                    modifier = Modifier.animateItem(),
-                                )
+                    Row(horizontalArrangement = Arrangement.spacedBy(22.dp)) {
+                        Column(Modifier.width(LetterGridWidth)) {
+                            LetterGrid(
+                                next = remember(query, apps) { nextLetters(apps.map { it.label }, query) },
+                                onKey = { key ->
+                                    query = when (key) {
+                                        DeleteKey -> query.dropLast(1)
+                                        SpaceKey -> if (query.isEmpty() || query.endsWith(" ")) query else "$query "
+                                        else -> query + key.lowercase()
+                                    }
+                                },
+                                firstFocus = strip,
+                            )
+                            if (onSystemSearch != null) {
+                                Spacer(Modifier.height(12.dp))
+                                SystemSearchRow(onSystemSearch)
                             }
                         }
-                    }
-
-                    if (onSystemSearch != null) {
-                        Spacer(Modifier.height(12.dp))
-                        SystemSearchRow(onSystemSearch)
+                        // The matches, beside the letters, as they come
+                        Column(Modifier.weight(1f).heightIn(min = 120.dp)) {
+                            when {
+                                query.isBlank() -> Hint(tr("Pick letters, or OK on the search field for the keyboard"))
+                                matches.isEmpty() -> Hint(tr("No apps match “%1\$s”", query.trim()))
+                                else -> {
+                                    Text(
+                                        if (matches.size == 1) tr("1 app") else tr("%1\$s apps", matches.size),
+                                        color = Palette.TextSecondary,
+                                        fontSize = 15.sp,
+                                        modifier = Modifier.padding(start = 8.dp, bottom = 4.dp),
+                                    )
+                                    LazyVerticalGrid(
+                                        columns = GridCells.Adaptive(112.dp),
+                                        contentPadding = PaddingValues(4.dp),
+                                        modifier = Modifier.heightIn(max = ResultsHeight),
+                                    ) {
+                                        items(matches, key = { it.pkg }) { app ->
+                                            AppTile(
+                                                app = app,
+                                                iconSize = 72.dp,
+                                                showPinBadge = app.pkg in pins,
+                                                onOpen = { onOpen(app) },
+                                                onMenu = { held -> onMenu(app, held) },
+                                                modifier = Modifier.animateItem(),
+                                            )
+                                        }
+                                    }
+                                }
+                            }
+                        }
                     }
                 }
             }
@@ -245,52 +261,105 @@ private fun SystemSearchRow(onClick: () -> Unit) {
 
 private const val DeleteKey = "⌫"
 private const val SpaceKey = "Space"
-private val Letters = listOf(DeleteKey, SpaceKey) + ('A'..'Z').map { it.toString() } + ('0'..'9').map { it.toString() }
+private const val DigitsKey = "123"
+private const val LettersKey = "ABC"
 private val KeyShape = RoundedCornerShape(12.dp)
 
+/** Keys a row in the letter grid; a few keys are two or three wide. */
+private const val GridColumns = 7
+private val KeyGap = 6.dp
+private val KeyHeight = 46.dp
+private val LetterGridWidth = 380.dp
+private val ResultsHeight = 300.dp
+
+/** The keys of the letter grid, row by row: A to Z with Delete, then Space and the digits switch. */
+private val LetterRows: List<List<String>> = listOf(
+    "ABCDEFG".map { it.toString() },
+    "HIJKLMN".map { it.toString() },
+    "OPQRSTU".map { it.toString() },
+    "VWXYZ".map { it.toString() } + DeleteKey,
+    listOf(SpaceKey, DigitsKey),
+)
+
+/** The digits, the same shape: 0 to 9 with Delete, then Space and the letters switch. */
+private val DigitRows: List<List<String>> = listOf(
+    "1234567".map { it.toString() },
+    "890".map { it.toString() } + DeleteKey,
+    listOf(SpaceKey, LettersKey),
+)
+
+/** How many columns [key] takes in the grid. */
+private fun span(key: String): Int = when (key) {
+    DeleteKey -> 2
+    SpaceKey -> 4
+    DigitsKey, LettersKey -> 3
+    else -> 1
+}
+
 /**
- * The letters, A to Z and 0 to 9, in one row that scrolls as focus moves along it, with
- * Delete and Space at its start. OK adds the focused letter. Letters that no app's name
+ * The letters in a grid seven keys wide, the shape of a TV keyboard, so any key is at most
+ * a few presses from any other (the single row it replaced was up to 30). OK adds the
+ * focused letter; 123 switches to digits and ABC back. Letters that no app's name
  * continues with are dimmed (they still work). Focus starts on A.
  */
 @Composable
-private fun LetterStrip(next: Set<Char>?, onKey: (String) -> Unit, firstFocus: FocusRequester) {
+private fun LetterGrid(next: Set<Char>?, onKey: (String) -> Unit, firstFocus: FocusRequester) {
+    var digits by remember { mutableStateOf(false) }
+    var switched by remember { mutableStateOf(false) }
+    val switchFocus = remember { FocusRequester() }
     // Latin letters run from A on the left in every language
     androidx.compose.runtime.CompositionLocalProvider(
         androidx.compose.ui.platform.LocalLayoutDirection provides androidx.compose.ui.unit.LayoutDirection.Ltr,
     ) {
-        LetterKeys(next, onKey, firstFocus)
-    }
-}
-
-@Composable
-private fun LetterKeys(next: Set<Char>?, onKey: (String) -> Unit, firstFocus: FocusRequester) {
-    val list = rememberLazyListState(initialFirstVisibleItemIndex = 0)
-    LazyRow(
-        state = list,
-        horizontalArrangement = Arrangement.spacedBy(4.dp),
-        contentPadding = PaddingValues(horizontal = 2.dp, vertical = 4.dp),
-        modifier = Modifier.fillMaxWidth(),
-    ) {
-        items(Letters, key = { it }) { key ->
-            val letter = key.singleOrNull()
-            val possible = next == null || letter == null || letter.lowercaseChar() in next
-            LetterKey(
-                key = key,
-                possible = possible,
-                onClick = { onKey(key) },
-                modifier = if (key == "A") Modifier.focusRequester(firstFocus) else Modifier,
-            )
+        Column(verticalArrangement = Arrangement.spacedBy(KeyGap)) {
+            for (row in if (digits) DigitRows else LetterRows) {
+                Row(horizontalArrangement = Arrangement.spacedBy(KeyGap)) {
+                    for (key in row) {
+                        val letter = key.singleOrNull()
+                        val possible = next == null || letter == null || !letter.isLetterOrDigit() || letter.lowercaseChar() in next
+                        val wide = span(key)
+                        LetterKey(
+                            key = key,
+                            possible = possible,
+                            onClick = {
+                                when (key) {
+                                    DigitsKey -> {
+                                        digits = true
+                                        switched = true
+                                    }
+                                    LettersKey -> {
+                                        digits = false
+                                        switched = true
+                                    }
+                                    else -> onKey(key)
+                                }
+                            },
+                            modifier = Modifier
+                                .width(keyWidth(wide))
+                                .then(if (key == "A" || key == "1") Modifier.focusRequester(firstFocus) else Modifier)
+                                .then(if (key == DigitsKey || key == LettersKey) Modifier.focusRequester(switchFocus) else Modifier),
+                        )
+                    }
+                }
+            }
         }
     }
+    // After switching, focus stays on the switch, now the other way round
+    LaunchedEffect(digits) { if (switched) runCatching { switchFocus.requestFocus() } }
+}
+
+/** The width of a key [span] columns wide, gaps included, so rows line up. */
+private fun keyWidth(span: Int): androidx.compose.ui.unit.Dp {
+    val one = (LetterGridWidth - KeyGap * (GridColumns - 1)) / GridColumns
+    return one * span + KeyGap * (span - 1)
 }
 
 @Composable
 private fun LetterKey(key: String, possible: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier) {
     var focused by remember { mutableStateOf(false) }
-    val bg by animateColorAsState(if (focused) Palette.Focus else Color(0x14FFFFFF), tween(Motion.Quick), label = "keyBg")
+    val bg by animateColorAsState(if (focused) Palette.Focus else Color(0x1AFFFFFF), tween(Motion.Quick), label = "keyBg")
     val fg by animateColorAsState(if (focused) Palette.Ink else Palette.TextPrimary, tween(Motion.Quick), label = "keyFg")
-    val scale by animateFloatAsState(if (focused) 1.12f else 1f, FocusSpring, label = "keyScale")
+    val scale by animateFloatAsState(if (focused) 1.1f else 1f, FocusSpring, label = "keyScale")
     Box(
         modifier
             .graphicsLayer {
@@ -298,21 +367,32 @@ private fun LetterKey(key: String, possible: Boolean, onClick: () -> Unit, modif
                 scaleY = scale
                 alpha = if (possible || focused) 1f else 0.38f
             }
-            .height(40.dp)
-            .width(
-                when (key) {
-                    SpaceKey -> 72.dp
-                    DeleteKey -> 48.dp
-                    else -> 38.dp
-                },
-            )
+            .height(KeyHeight)
             .clip(KeyShape)
             .background(bg)
-            .semantics { contentDescription = if (key == DeleteKey) tr("Delete") else key }
+            .semantics {
+                contentDescription = when (key) {
+                    DeleteKey -> tr("Delete")
+                    SpaceKey -> tr("Space")
+                    DigitsKey -> tr("Digits")
+                    LettersKey -> tr("Letters")
+                    else -> key
+                }
+            }
             .onFocusChanged { focused = it.isFocused }
             .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null, onClick = onClick),
         contentAlignment = Alignment.Center,
     ) {
-        Text(key, color = fg, fontSize = if (key.length > 1 && key != DeleteKey) 15.sp else 19.sp, fontWeight = FontWeight.SemiBold)
+        Text(
+            when (key) {
+                DeleteKey -> "⌫  " + tr("Delete")
+                SpaceKey -> tr("Space")
+                else -> key
+            },
+            color = fg,
+            fontSize = if (key.length > 1) 16.sp else 20.sp,
+            fontWeight = FontWeight.SemiBold,
+            maxLines = 1,
+        )
     }
 }

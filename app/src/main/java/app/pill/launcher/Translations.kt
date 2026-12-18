@@ -518,6 +518,10 @@ private fun frenchtext6(m: MutableMap<String, String>) {
     m["Settings"] = "Paramètres"
     // ui/NetworkStatus.kt
     m["Offline"] = "Hors ligne"
+    m["Space"] = "Espace"
+    m["Digits"] = "Chiffres"
+    m["Letters"] = "Lettres"
+    m["hold ▼ to jump"] = "maintenez ▼ pour y aller"
     m["Wi-Fi"] = "Wi-Fi"
     m["Ethernet"] = "Ethernet"
     m["Mobile data"] = "Données mobiles"
@@ -582,7 +586,7 @@ private fun frenchtext7(m: MutableMap<String, String>) {
     m["Use its own name"] = "Utiliser son propre nom"
     m["Name"] = "Nom"
     // ui/SearchPanel.kt
-    m["Pick letters above, or OK on the search field for the keyboard"] = "Choisissez des lettres ci-dessus, ou OK sur le champ de recherche pour le clavier"
+    m["Pick letters, or OK on the search field for the keyboard"] = "Choisissez des lettres, ou OK sur le champ de recherche pour le clavier"
     m["No apps match “%1\$s”"] = "Aucune appli ne correspond à « %1\$s »"
     m["Search apps"] = "Rechercher des applis"
     m["Search the TV, films and shows"] = "Rechercher sur la TV, des films et des séries"
@@ -1442,6 +1446,10 @@ private fun arabictext6(m: MutableMap<String, String>) {
     m["Settings"] = "الإعدادات"
     // ui/NetworkStatus.kt
     m["Offline"] = "غير متصل"
+    m["Space"] = "مسافة"
+    m["Digits"] = "أرقام"
+    m["Letters"] = "حروف"
+    m["hold ▼ to jump"] = "اضغط مطولًا ▼ للانتقال"
     m["Wi-Fi"] = "واي فاي"
     m["Ethernet"] = "إيثرنت"
     m["Mobile data"] = "بيانات الجوال"
@@ -1506,7 +1514,7 @@ private fun arabictext7(m: MutableMap<String, String>) {
     m["Use its own name"] = "استخدام اسمه الأصلي"
     m["Name"] = "الاسم"
     // ui/SearchPanel.kt
-    m["Pick letters above, or OK on the search field for the keyboard"] = "اختر الحروف أعلاه، أو اضغط OK على حقل البحث لإظهار لوحة المفاتيح"
+    m["Pick letters, or OK on the search field for the keyboard"] = "اختر الحروف، أو اضغط OK على حقل البحث لإظهار لوحة المفاتيح"
     m["No apps match “%1\$s”"] = "لا تطبيقات تطابق «%1\$s»"
     m["Search apps"] = "ابحث في التطبيقات"
     m["Search the TV, films and shows"] = "ابحث في التلفاز والأفلام والمسلسلات"

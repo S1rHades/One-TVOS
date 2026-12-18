@@ -137,6 +137,35 @@ private val HeaderHeight = 214.dp
  */
 internal const val PAGE_EDGE = 0.14f
 
+/** Key repeats before a held Up or Down counts as a hold and jumps (the first comes after about half a second). */
+internal const val HoldRepeats = 2
+
+/**
+ * Under the favourites: "All apps · 18 apps", with a down arrow, saying that the rest of
+ * the apps wait one press down (or a held Down). Not focusable; it is only a sign.
+ */
+@Composable
+internal fun AllAppsHint(count: Int, modifier: Modifier = Modifier) {
+    Row(modifier, verticalAlignment = Alignment.CenterVertically) {
+        Canvas(Modifier.size(14.dp)) {
+            val w = size.width
+            val h = size.height
+            val path = androidx.compose.ui.graphics.Path().apply {
+                moveTo(w * 0.15f, h * 0.35f)
+                lineTo(w * 0.5f, h * 0.7f)
+                lineTo(w * 0.85f, h * 0.35f)
+            }
+            drawPath(path, Palette.TextSecondary, style = androidx.compose.ui.graphics.drawscope.Stroke(width = w * 0.14f, cap = androidx.compose.ui.graphics.StrokeCap.Round, join = androidx.compose.ui.graphics.StrokeJoin.Round))
+        }
+        Text(
+            tr("All apps") + "  ·  " + (if (count == 1) tr("1 app") else tr("%1\$s apps", count)) + "  ·  " + tr("hold ▼ to jump"),
+            style = TextStyle(fontFamily = Flex, color = Palette.TextSecondary, fontSize = 15.sp, fontWeight = FontWeight(500), shadow = TextShadow),
+            maxLines = 1,
+            modifier = Modifier.padding(start = 8.dp),
+        )
+    }
+}
+
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun LauncherScreen(
@@ -289,7 +318,11 @@ fun LauncherScreen(
     val headlines = remember(news, settings.newsTopics) { news?.let { pickHeadlines(it, settings.newsTopics) }.orEmpty() }
 
     val pillFocus = remember { FocusRequester() }
+    // The bar's Home, for holding Up to jump to the bar
+    val barFocus = remember { FocusRequester() }
     val favoriteFocus = remember { HashMap<String, FocusRequester>() }
+    // The favourite focus was last on, so coming back to the row lands where you left it
+    var lastFavorite by remember { mutableStateOf<String?>(null) }
     val pinnedApps = apps.orEmpty().let { list -> pins.mapNotNull { pkg -> list.firstOrNull { it.pkg == pkg } } }
 
     fun togglePin(app: AppEntry, fromFavorites: Boolean) {
@@ -320,13 +353,16 @@ fun LauncherScreen(
 
     // Focus the first favourite, else the settings pill. Page scrolling then brings the first
     // page into view. Retries for a few frames until the target is attached.
-    suspend fun focusFirstPage() {
+    // The favourite to come back to: the one focus was last on, else the first
+    fun favoriteBack(): String? = lastFavorite?.takeIf { pkg -> currentPinned.any { it.pkg == pkg } } ?: currentPinned.firstOrNull()?.pkg
+
+    suspend fun focusFirstPage(remembered: Boolean = false) {
         repeat(30) {
             withFrameNanos { }
             // The favourites row registers its tiles a frame or two after it first composes,
             // so look the target up on every try and only use the pill when there are no favourites
-            val first = currentPinned.firstOrNull()
-            val target = if (first == null) pillFocus else favoriteFocus[first.pkg]
+            val first = if (remembered) favoriteBack() else currentPinned.firstOrNull()?.pkg
+            val target = if (first == null) pillFocus else favoriteFocus[first]
             if (target != null && runCatching { target.requestFocus() }.isSuccess) return
         }
         runCatching { pillFocus.requestFocus() }
@@ -343,7 +379,7 @@ fun LauncherScreen(
                 withFrameNanos { }
                 if (widgetsFocused) return@launch
                 if (runCatching { bellFocus.requestFocus() }.isSuccess) return@launch
-                val first = currentPinned.firstOrNull()?.let { favoriteFocus[it.pkg] }
+                val first = favoriteBack()?.let { favoriteFocus[it] }
                 if (first != null && runCatching { first.requestFocus() }.isSuccess) return@launch
             }
             runCatching { chipFocus.requestFocus() }
@@ -425,7 +461,10 @@ fun LauncherScreen(
 
     // Back in All apps returns to the first page (on the first page, Back does nothing)
     val scrolled by remember { derivedStateOf { scroll.value > 0 } }
-    BackHandler(enabled = scrolled && !panelOpen) { scope.launch { focusFirstPage() } }
+    // Back from All apps: up to the favourite you left
+    BackHandler(enabled = scrolled && !panelOpen) { scope.launch { focusFirstPage(remembered = true) } }
+    // Holding Up jumps to the bar and holding Down to All apps; a tap still moves one row
+    var holdJumped by remember { mutableStateOf(false) }
 
     // A followed team about to kick off: a banner that Back hides (checked every 15 seconds)
     val bannerNow by produceState(Instant.now(), football) {
@@ -698,6 +737,29 @@ fun LauncherScreen(
                                     translationY = c * (previewTop.toPx() - Spacing.ScreenV.toPx() * target)
                                 }
                             }
+                            // A held Up jumps to the bar, a held Down from the first page into All apps
+                            .onPreviewKeyEvent { e ->
+                                if (e.key != Key.DirectionUp && e.key != Key.DirectionDown) return@onPreviewKeyEvent false
+                                if (noticesOpen || moving != null) return@onPreviewKeyEvent false
+                                if (e.type == KeyEventType.KeyUp) {
+                                    val was = holdJumped
+                                    holdJumped = false
+                                    return@onPreviewKeyEvent was
+                                }
+                                if (holdJumped) return@onPreviewKeyEvent true
+                                if (e.nativeKeyEvent.repeatCount < HoldRepeats) return@onPreviewKeyEvent false
+                                when {
+                                    e.key == Key.DirectionUp -> {
+                                        holdJumped = runCatching { barFocus.requestFocus() }.isSuccess
+                                        holdJumped
+                                    }
+                                    !scrolled -> {
+                                        holdJumped = runCatching { chipFocus.requestFocus() }.isSuccess
+                                        holdJumped
+                                    }
+                                    else -> false
+                                }
+                            }
                             .verticalScroll(scroll)
                             .padding(start = Spacing.ScreenH, end = Spacing.ScreenH, top = Spacing.ScreenV, bottom = 48.dp),
                     ) {
@@ -805,10 +867,10 @@ fun LauncherScreen(
                                 },
                                 bellFocus = bellFocus,
                                 messageFocus = messageFocus,
-                                // Down from anywhere on the bar starts the row below at the left
+                                // Down from anywhere on the bar goes to the favourite you left (the first at the start)
                                 onDown = {
                                     scope.launch {
-                                        val first = currentPinned.firstOrNull()?.let { favoriteFocus[it.pkg] }
+                                        val first = favoriteBack()?.let { favoriteFocus[it] }
                                         if (first == null || runCatching { first.requestFocus() }.isFailure) runCatching { chipFocus.requestFocus() }
                                     }
                                 },
@@ -918,6 +980,7 @@ fun LauncherScreen(
                                         iconSize = FavoriteIcon,
                                         width = contentWidth,
                                         focusFor = { app -> favoriteFocus.getOrPut(app.pkg) { FocusRequester() } },
+                                        onFocus = { lastFavorite = it.pkg },
                                         onOpen = onOpen,
                                         onMenu = { app, held -> menu = MenuRequest(app, held, fromFavorites = true) },
                                         moving = moving,
@@ -930,7 +993,17 @@ fun LauncherScreen(
                                 }
                             }
 
-                            Spacer(Modifier.height(pageEdge))
+                            // Below the favourites, a hint that All apps waits one press down
+                            Box(Modifier.fillMaxWidth().height(pageEdge), contentAlignment = Alignment.BottomStart) {
+                                if (!apps.isNullOrEmpty()) {
+                                    AllAppsHint(
+                                        count = apps.size,
+                                        modifier = Modifier
+                                            .padding(start = Spacing.Tile, bottom = 6.dp)
+                                            .dissolveStep({ 1f - idleFade }, step = 2, steps = 3),
+                                    )
+                                }
+                            }
                         }
 
                         // All apps fills at least a screen, so it scrolls to the top even with a short filter.
@@ -958,7 +1031,14 @@ fun LauncherScreen(
                                 selected = appFilter,
                                 onSelect = { appFilter = it },
                                 firstFocus = chipFocus,
-                                modifier = Modifier.padding(start = Spacing.Tile, top = 4.dp, bottom = 16.dp),
+                                modifier = Modifier
+                                    .padding(start = Spacing.Tile, top = 4.dp, bottom = 16.dp)
+                                    // Up from the chips: back to the favourite you came down from
+                                    .onPreviewKeyEvent { e ->
+                                        if (e.key != Key.DirectionUp || e.type != KeyEventType.KeyDown) return@onPreviewKeyEvent false
+                                        val target = favoriteBack()?.let { favoriteFocus[it] } ?: return@onPreviewKeyEvent false
+                                        runCatching { target.requestFocus() }.isSuccess
+                                    },
                             )
                         }
                         // A new chip waves its apps in
@@ -990,6 +1070,7 @@ fun LauncherScreen(
                 current = if (scrolled) null else NavItem.Home,
                 onSelect = { navigate(it) },
                 settingsFocus = pillFocus,
+                homeFocus = barFocus,
                 onDown = { leaveBar() },
                 modifier = Modifier
                     .align(Alignment.TopEnd)
