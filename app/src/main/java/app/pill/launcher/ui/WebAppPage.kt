@@ -511,18 +511,19 @@ fun WebAppPage(viewer: WebViewer, icon: ImageBitmap?, modifier: Modifier = Modif
                     }
                 },
                 choices = listOf(
-                    MenuChoice(tr("Reload")) { viewer.reloadPage() },
-                    MenuChoice(tr("Video full screen"), tr("The video playing fills the screen; Back leaves")) { viewer.videoFullScreen() },
-                    MenuChoice(tr("Text size · %1\$s%%", s.textZoom), tr("OK for the next size")) { viewer.change(s.copy(textZoom = nextTextZoom(s.textZoom))) },
-                    MenuChoice(tr("Page size · %1\$s%%", s.pageZoom), tr("Smaller fits more of a wide page")) { viewer.change(s.copy(pageZoom = nextPageZoom(s.pageZoom))) },
-                    if (s.pointer) MenuChoice(tr("Jump between links"), tr("For pages made for a remote")) { viewer.change(s.copy(pointer = false)) }
-                    else MenuChoice(tr("Use the pointer"), tr("Arrows move it, OK clicks")) { viewer.change(s.copy(pointer = true)) },
+                    MenuChoice(tr("Reload"), icon = ReloadIcon) { viewer.reloadPage() },
+                    MenuChoice(tr("Video full screen"), tr("The video playing fills the screen; Back leaves"), icon = ExpandIcon) { viewer.videoFullScreen() },
+                    MenuChoice(tr("Text size · %1\$s%%", s.textZoom), tr("OK for the next size"), icon = TextIcon) { viewer.change(s.copy(textZoom = nextTextZoom(s.textZoom))) },
+                    MenuChoice(tr("Page size · %1\$s%%", s.pageZoom), tr("Smaller fits more of a wide page"), icon = ZoomIcon) { viewer.change(s.copy(pageZoom = nextPageZoom(s.pageZoom))) },
+                    if (s.pointer) MenuChoice(tr("Jump between links"), tr("For pages made for a remote"), icon = PointerIcon) { viewer.change(s.copy(pointer = false)) }
+                    else MenuChoice(tr("Use the pointer"), tr("Arrows move it, OK clicks"), icon = PointerIcon) { viewer.change(s.copy(pointer = true)) },
                     MenuChoice(
                         if (s.tvVersion) tr("Ask for the usual version") else tr("Ask for the TV version"),
                         if (s.tvVersion) tr("Now asking for the TV version") else tr("Some sites have one made for a remote"),
+                        icon = TvIcon,
                     ) { viewer.change(s.copy(tvVersion = !s.tvVersion)) },
-                    if (s.blockAds) MenuChoice(tr("Blocking ads and pop-ups"), tr("%1\$s stopped here · OK to allow on this site", viewer.blocked)) { viewer.change(s.copy(blockAds = false)) }
-                    else MenuChoice(tr("Ads and pop-ups allowed"), tr("On this site only · OK to block them again")) { viewer.change(s.copy(blockAds = true)) },
+                    if (s.blockAds) MenuChoice(tr("Blocking ads and pop-ups"), tr("%1\$s stopped here · OK to allow on this site", viewer.blocked), icon = ShieldIcon) { viewer.change(s.copy(blockAds = false)) }
+                    else MenuChoice(tr("Ads and pop-ups allowed"), tr("On this site only · OK to block them again"), icon = ShieldIcon) { viewer.change(s.copy(blockAds = true)) },
                 ),
                 onDismiss = { viewer.menuClosed() },
             )

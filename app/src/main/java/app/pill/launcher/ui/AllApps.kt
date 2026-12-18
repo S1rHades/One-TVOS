@@ -242,7 +242,7 @@ fun AppCard(
             if (app.category != AppCategory.Other) {
                 Text(
                     app.category.title,
-                    style = TextStyle(fontFamily = Flex, color = Palette.TextSecondary, fontSize = 12.sp, shadow = TextShadow),
+                    style = TextStyle(fontFamily = Flex, color = Palette.TextSecondary, fontSize = 13.sp, shadow = TextShadow),
                     maxLines = 1,
                 )
             }

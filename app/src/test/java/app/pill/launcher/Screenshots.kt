@@ -32,6 +32,8 @@ import androidx.compose.ui.test.requestFocus
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.isFocused
+import androidx.compose.ui.test.onAllNodesWithTag
+import androidx.compose.ui.test.assertCountEquals
 import org.junit.Assert.assertTrue
 import org.junit.Assert.assertEquals
 import androidx.compose.ui.test.hasSetTextAction
@@ -521,12 +523,37 @@ class Screenshots {
         card.performKeyInput { pressKey(Key.Menu) }
         settle()
         compose.onNodeWithText("Widget settings").assertExists()
-        compose.onNodeWithText("Move left").assertExists()
+        compose.onNodeWithText("Move").assertExists()
         compose.onNodeWithText("Remove widget").assertExists()
+        // Every choice has its line icon
+        compose.onAllNodesWithTag("menuIcon", useUnmergedTree = true).assertCountEquals(3)
         captureScreenRoboImage(File(out, "widget-menu.png").path)
         compose.onNodeWithText("Remove widget").performSemanticsAction(SemanticsActions.OnClick)
         settle()
         check(WidgetKind.Weather !in currentSettings.widgets) { "Remove widget turns it off: ${currentSettings.widgets}" }
+    }
+
+    /** A widget moves like a favourite: Move in its menu, then Right steps it along, OK puts it down. */
+    @Test
+    fun moveWidget() {
+        show("misty-valley", pins = favorites, weather = forecastWeather)
+        val before = currentSettings.widgets
+        val card = compose.onAllNodes(hasClickAction() and hasText("Lisbon", substring = true)).onFirst()
+        card.requestFocus()
+        settle()
+        card.performKeyInput { pressKey(Key.Menu) }
+        settle()
+        compose.onNodeWithText("Move").performSemanticsAction(SemanticsActions.OnClick)
+        settle()
+        val focused = compose.onAllNodes(isFocused()).onFirst()
+        focused.performKeyInput { pressKey(Key.DirectionRight) }
+        settle()
+        captureScreenRoboImage(File(out, "widget-move.png").path)
+        focused.performKeyInput { pressKey(Key.DirectionCenter) }
+        settle()
+        val expected = before.moved(WidgetKind.Weather, 1)
+        check(expected != before) { "The weather widget should have room to move right: $before" }
+        check(currentSettings.widgets == expected) { "Right then OK moves the widget one place: ${currentSettings.widgets}, expected $expected" }
     }
 
     /** Connected areas of near-white 12 px blocks at least four blocks big. */
@@ -1245,6 +1272,31 @@ class Screenshots {
         val footer = compose.onNodeWithText("Back to close", substring = true).fetchSemanticsNode().boundsInRoot
         check(last.bottom <= footer.top) { "TV & system is cut off: ends at ${last.bottom}, footer at ${footer.top}" }
         captureScreenRoboImage(File(out, "settings.png").path)
+    }
+
+    /**
+     * Settings in two panes: the categories stay on the left, and the page of the one under
+     * the remote shows beside them. Right opens it, Back returns to its category.
+     */
+    @Test
+    fun settingsTwoPane() {
+        show("aurora-sky", pins = favorites)
+        compose.onNodeWithContentDescription("Settings").performSemanticsAction(SemanticsActions.OnClick)
+        settle()
+        // The home screen behind keeps its own focus; the panel's focused row is the last one
+        val inPanel = { compose.onAllNodes(isFocused()).onLast() }
+        val focusedRow = { inPanel().fetchSemanticsNode().config.getOrElseNullable(androidx.compose.ui.semantics.SemanticsProperties.Text) { null }?.joinToString().orEmpty() }
+        val key = { k: Key -> inPanel().performKeyInput { pressKey(k) }; settle() }
+        check(focusedRow().contains("Home screen")) { "Settings opens on the first category: ${focusedRow()}" }
+        key(Key.DirectionDown)
+        key(Key.DirectionDown)
+        check(focusedRow().contains("Notifications")) { "Down twice reaches Notifications: ${focusedRow()}" }
+        compose.onNodeWithText("Other apps' notifications").assertExists()
+        captureScreenRoboImage(File(out, "settings-two-pane.png").path)
+        key(Key.DirectionRight)
+        check(focusedRow().contains("Other apps' notifications")) { "Right moves into the page: ${focusedRow()}" }
+        androidx.test.espresso.Espresso.pressBack(); settle()
+        check(focusedRow().contains("Notifications") && !focusedRow().contains("Other apps")) { "Back returns to the category: ${focusedRow()}" }
     }
 
     /** Match day: the football card counts down to kick-off and stays on the team that plays. */

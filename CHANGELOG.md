@@ -3,6 +3,15 @@
 Pill Launcher is built from `main` on every change; the newest build is always the
 [`latest` release](https://github.com/S1rHades/One-TVOS/releases/tag/latest).
 
+## 4.9 (December 2026)
+
+Easier to find your way, from the polish design (`docs/designs/launcher-polish.md`):
+
+- **Widgets move like favourites**: hold **OK** on a widget, choose **Move**, then **Left** / **Right** and **OK**. It replaces the separate Move left and Move right choices.
+- **Menus with icons**: every choice in the app, widget, file and website menus has a line icon, and the choice that removes something sits apart at the bottom.
+- **Settings in two panes**: the categories stay on the left, and the page of the one under the remote shows beside them. **Right** or **OK** goes in, **Back** comes back to its category. The Widgets pages keep one column, beside the live preview.
+- **Larger small print**: no text on the TV is smaller than 13 sp.
+
 ## 4.8 (December 2026)
 
 A calmer, more even look, from an unslop design pass over every screen. Nothing moves or works differently:

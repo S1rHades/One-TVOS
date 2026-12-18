@@ -132,22 +132,7 @@ fun FavoritesRow(
         // The focused tile grows over its neighbours, so it draws above them
         var holdsFocus by remember { mutableStateOf(false) }
         val base = extra.zIndex(if (isMoving) 2f else if (holdsFocus) 1f else 0f).onFocusChanged { holdsFocus = it.hasFocus }
-        Box(
-            if (!isMoving) base else base.onPreviewKeyEvent { event ->
-                // While moving, the arrows move the tile and nothing else; OK or Back puts it down
-                val down = event.type == KeyEventType.KeyDown
-                when (event.key) {
-                    Key.DirectionLeft -> { if (down) onMove(app, rowStep(-1)); true }
-                    Key.DirectionRight -> { if (down) onMove(app, rowStep(1)); true }
-                    Key.DirectionUp, Key.DirectionDown -> true
-                    Key.DirectionCenter, Key.Enter, Key.NumPadEnter, Key.Back, Key.Escape, Key.ButtonA, Key.ButtonB -> {
-                        if (!down) onMoveDone()
-                        true
-                    }
-                    else -> false
-                }
-            },
-        ) {
+        Box(if (!isMoving) base else base.moveKeys({ onMove(app, it) }, onMoveDone)) {
             AppTile(app, iconSize, showPinBadge = false, onOpen = { onOpen(app) }, onMenu = { held -> onMenu(app, held) }, modifier = tileModifier, onFocus = focused)
             // Above the tile, which raises itself while focused
             if (isMoving) MoveArrows(Modifier.matchParentSize().zIndex(3f))
@@ -174,6 +159,24 @@ fun FavoritesRow(
         ) { body(it) }
     } else {
         Column(modifier) { body(layout) }
+    }
+}
+
+/**
+ * While something moves along a row, the arrows move it and nothing else: Left and Right
+ * step it (as on screen, so reversed where text runs right to left), OK or Back puts it down.
+ */
+internal fun Modifier.moveKeys(onStep: (Int) -> Unit, onDone: () -> Unit): Modifier = onPreviewKeyEvent { event ->
+    val down = event.type == KeyEventType.KeyDown
+    when (event.key) {
+        Key.DirectionLeft -> { if (down) onStep(rowStep(-1)); true }
+        Key.DirectionRight -> { if (down) onStep(rowStep(1)); true }
+        Key.DirectionUp, Key.DirectionDown -> true
+        Key.DirectionCenter, Key.Enter, Key.NumPadEnter, Key.Back, Key.Escape, Key.ButtonA, Key.ButtonB -> {
+            if (!down) onDone()
+            true
+        }
+        else -> false
     }
 }
 
@@ -322,7 +325,7 @@ internal fun Modifier.bleed(x: Dp) = layout { measurable, constraints ->
 
 /** Chevrons either side of the favourite being moved, gently nudging outwards. */
 @Composable
-private fun MoveArrows(modifier: Modifier) {
+internal fun MoveArrows(modifier: Modifier) {
     val nudge by rememberInfiniteTransition(label = "move").animateFloat(
         0f, 1f, infiniteRepeatable(tween(700, easing = FastOutSlowInEasing), RepeatMode.Reverse), label = "moveNudge",
     )

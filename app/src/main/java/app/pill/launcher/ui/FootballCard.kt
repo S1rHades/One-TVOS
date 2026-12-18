@@ -384,7 +384,7 @@ private fun TeamFixtures(f: Fixtures, phase: MatchPhase, now: Instant, compact: 
             f.last?.takeIf { it != live && it.outcome != null }?.let { LastResult(it, compact, Modifier.onlyIfRoom()) }
         }
         if (f.fromCache && f.fetchedAt != Instant.EPOCH && Duration.between(f.fetchedAt, now) > Duration.ofHours(6)) {
-            Text(tr("Offline · saved ") + savedText(f.fetchedAt), style = lineStyle(12.sp, Palette.TextTertiary), maxLines = 1, modifier = Modifier.onlyIfRoom())
+            Text(tr("Offline · saved ") + savedText(f.fetchedAt), style = lineStyle(13.sp, Palette.TextTertiary), maxLines = 1, modifier = Modifier.onlyIfRoom())
         }
     }
 }
@@ -478,7 +478,7 @@ private fun LastResult(match: Match, compact: Boolean, modifier: Modifier = Modi
             Modifier.size(18.dp).clip(RoundedCornerShape(6.dp)).background(color.copy(alpha = 0.9f)),
             contentAlignment = Alignment.Center,
         ) {
-            Text(outcomeLetter(outcome), style = lineStyle(11.sp, Palette.Ink, 600))
+            Text(outcomeLetter(outcome), style = lineStyle(13.sp, Palette.Ink, 600))
         }
         Spacer(Modifier.width(8.dp))
         val opponent = if (compact) shortCode(match.opponent.name) else match.opponent.name
@@ -533,7 +533,7 @@ fun Crest(side: Side, size: Dp) {
                     Modifier.size(size).background(Color(0x33FFFFFF), CircleShape).border(1.dp, Color(0x40FFFFFF), CircleShape),
                     contentAlignment = Alignment.Center,
                 ) {
-                    Text(side.name.take(1).uppercase(), style = lineStyle(12.sp, Palette.TextPrimary, 600))
+                    Text(side.name.take(1).uppercase(), style = lineStyle(13.sp, Palette.TextPrimary, 600))
                 }
             }
         }

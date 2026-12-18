@@ -225,9 +225,9 @@ fun FilesPage(
                 Text(f.name, color = Palette.TextPrimary, fontSize = 20.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
             },
             choices = buildList {
-                add(MenuChoice(if (f.kind == FileKind.App) tr("Install") else tr("Open"), if (f.kind == FileKind.App) tr("Android asks to confirm") else null) { open(f) })
-                add(MenuChoice(tr("Send to phone"), tr("Scan a code to save it on your phone")) { sending = f })
-                add(MenuChoice(tr("Delete"), warning = true) { share.delete(f.name) })
+                add(MenuChoice(if (f.kind == FileKind.App) tr("Install") else tr("Open"), if (f.kind == FileKind.App) tr("Android asks to confirm") else null, icon = if (f.kind == FileKind.App) InstallIcon else OpenIcon) { open(f) })
+                add(MenuChoice(tr("Send to phone"), tr("Scan a code to save it on your phone"), icon = PhoneIcon) { sending = f })
+                add(MenuChoice(tr("Delete"), warning = true, icon = TrashIcon) { share.delete(f.name) })
             },
             onDismiss = { menuFor = null },
         )
@@ -294,7 +294,7 @@ private fun ColumnScope.ReceivePanel(state: app.pill.launcher.ShareState, keepRe
             tr("Last phone: ") + ageText(java.time.Instant.ofEpochMilli(v.at)).lowercase() + tr(" from %1\$s · %2\$s · %3\$s", v.from, v.asked, v.outcome)
         } ?: if (state.running) tr("No phone has reached the TV yet") else "",
         color = if (state.lastVisit?.outcome?.startsWith("failed") == true) Color(0xFFFFC078) else Palette.TextTertiary,
-        fontSize = 12.sp,
+        fontSize = 13.sp,
         textAlign = TextAlign.Center,
         maxLines = 2,
         overflow = TextOverflow.Ellipsis,
@@ -306,7 +306,7 @@ private fun ColumnScope.ReceivePanel(state: app.pill.launcher.ShareState, keepRe
         Text(
             tr("Phone says the site can't be reached? On the phone: Settings → Apps → Chrome → Permissions → Nearby devices → Allow. It must be on this Wi-Fi, without a VPN."),
             color = Palette.TextTertiary,
-            fontSize = 12.sp,
+            fontSize = 13.sp,
             lineHeight = 16.sp,
             textAlign = TextAlign.Center,
             modifier = Modifier.fillMaxWidth().padding(top = 4.dp),
@@ -322,12 +322,12 @@ private fun ColumnScope.ReceivePanel(state: app.pill.launcher.ShareState, keepRe
             Spacer(Modifier.height(8.dp))
             ProgressLine(t.read.toFloat() / t.total.coerceAtLeast(1), Modifier.fillMaxWidth())
             Spacer(Modifier.height(4.dp))
-            Text(tr("%1\$s of %2\$s · from %3\$s", fileSize(t.read), fileSize(t.total), t.from), color = Palette.TextTertiary, fontSize = 12.sp, maxLines = 1)
+            Text(tr("%1\$s of %2\$s · from %3\$s", fileSize(t.read), fileSize(t.total), t.from), color = Palette.TextTertiary, fontSize = 13.sp, maxLines = 1)
         }
     }
     Spacer(Modifier.weight(1f))
     if (state.totalBytes > 0) {
-        Text(tr("%1\$s free on the TV", fileSize(state.freeBytes)), color = Palette.TextTertiary, fontSize = 12.sp)
+        Text(tr("%1\$s free on the TV", fileSize(state.freeBytes)), color = Palette.TextTertiary, fontSize = 13.sp)
         Spacer(Modifier.height(4.dp))
         ProgressLine(1f - state.freeBytes.toFloat() / state.totalBytes, Modifier.fillMaxWidth())
         Spacer(Modifier.height(12.dp))
@@ -374,7 +374,7 @@ private fun FileCard(file: SharedFile, image: File?, onOpen: () -> Unit, onMenu:
                 Text(
                     listOfNotNull(fileSize(file.size), fileDay(file.modified)).joinToString(" · "),
                     color = Palette.TextTertiary,
-                    fontSize = 12.sp,
+                    fontSize = 13.sp,
                     maxLines = 1,
                 )
             }
@@ -418,7 +418,7 @@ private fun FileGlyph(kind: FileKind, name: String, modifier: Modifier) {
             }
         } else {
             val ext = name.substringAfterLast('.', "").uppercase().take(4).ifEmpty { "FILE" }
-            Text(ext, color = color, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
+            Text(ext, color = color, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
         }
     }
 }
