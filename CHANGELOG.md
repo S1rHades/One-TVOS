@@ -3,6 +3,17 @@
 Pill Launcher is built from `main` on every change; the newest build is always the
 [`latest` release](https://github.com/S1rHades/One-TVOS/releases/tag/latest).
 
+## 4.7 (December 2026)
+
+Quicker to get around, from a design and accessibility review of every screen:
+
+- **Hold to jump**: holding **Up** goes straight to the bar from anywhere on the home screen or in All apps; holding **Down** on the first page goes straight to All apps. A tap still moves one row.
+- **Back where you were**: coming back to the favourites (from the bar, the notification bar, All apps, or with Back) lands on the favourite you left, not the first.
+- **Search in a grid**: the letters are a grid seven to a row, like a TV keyboard, instead of one long strip; typing "maps" takes about half the presses. Matches fill in beside the grid; digits are one key away (123).
+- **The bar says its names**: while it has focus, the focused item's name shows beside it. Being offline is a note beside the greeting, and the Wi-Fi button no longer turns into a red crossed-out icon.
+- **All apps is signposted**: a line under the favourites says it is one press down, how many apps there are, and that holding Down jumps there.
+- **Clearer focus in All apps**: the focused card gets the same thick white ring as a focused favourite.
+
 ## 4.6.1 (November 2026)
 
 Fixes from a pass over every screen and the remote's moves:

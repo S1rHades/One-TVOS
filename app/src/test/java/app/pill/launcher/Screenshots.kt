@@ -33,9 +33,12 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.isFocused
 import org.junit.Assert.assertTrue
+import org.junit.Assert.assertEquals
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performKeyInput
+import androidx.compose.ui.test.performKeyPress
+import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.printToString
 import androidx.compose.ui.test.pressKey
@@ -1098,6 +1101,58 @@ class Screenshots {
         compose.onRoot().performKeyInput { repeat(8) { pressKey(Key.DirectionRight) } }
         settle()
         compose.onRoot().captureRoboImage(File(out, "favorites-scroll.png").path)
+    }
+
+    /**
+     * Holding Up jumps to the bar (whose focused item says its name); Down from the bar comes
+     * back to the favourite you left, not the first; Back from All apps does too.
+     */
+    @Test
+    fun holdJumpsAndRemembers() {
+        show("pine-forest", pins = apps.take(6).map { it.pkg })
+        fun native(code: Int, action: Int, repeat: Int = 0) {
+            compose.onRoot().performKeyPress(androidx.compose.ui.input.key.KeyEvent(android.view.KeyEvent(0L, 0L, action, code, repeat)))
+            compose.mainClock.advanceTimeBy(60)
+            compose.waitForIdle()
+        }
+        fun tap(key: Key) {
+            compose.onRoot().performKeyInput { pressKey(key) }
+            compose.mainClock.advanceTimeBy(120)
+            compose.waitForIdle()
+        }
+        fun focusedBounds() = compose.onNode(isFocused()).fetchSemanticsNode().boundsInRoot
+        tap(Key.DirectionRight)
+        tap(Key.DirectionRight)
+        settle()
+        val third = focusedBounds()
+        // A held Up: the bar's Home, with its name beside the bar
+        val up = android.view.KeyEvent.KEYCODE_DPAD_UP
+        native(up, android.view.KeyEvent.ACTION_DOWN, 0)
+        native(up, android.view.KeyEvent.ACTION_DOWN, 1)
+        native(up, android.view.KeyEvent.ACTION_DOWN, 2)
+        native(up, android.view.KeyEvent.ACTION_DOWN, 3)
+        native(up, android.view.KeyEvent.ACTION_UP, 0)
+        settle()
+        compose.onNode(isFocused()).assert(hasContentDescription("Home"))
+        compose.onNodeWithText("Home").assertIsDisplayed()
+        compose.onRoot().captureRoboImage(File(out, "nav-bar.png").path)
+        // Down from the bar, then on down: the press after a jump is not eaten, and the row
+        // is reached on the favourite left, not the first
+        tap(Key.DirectionDown)
+        settle()
+        val belowBar = focusedBounds()
+        tap(Key.DirectionDown)
+        settle()
+        assertTrue("the press after a jump moves focus", belowBar != focusedBounds())
+        repeat(3) { if (focusedBounds() != third) tap(Key.DirectionDown) }
+        settle()
+        assertEquals("back on the third favourite", third, focusedBounds())
+        // Down into All apps, Back: the same favourite again
+        tap(Key.DirectionDown)
+        settle()
+        androidx.test.espresso.Espresso.pressBack()
+        settle()
+        assertEquals("Back from All apps lands on the favourite left", third, focusedBounds())
     }
 
     /** Fast D-pad presses across favourites, quick actions and the grid never lose or strand focus. */

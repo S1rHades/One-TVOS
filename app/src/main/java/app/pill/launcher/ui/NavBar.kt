@@ -133,6 +133,8 @@ fun NavBar(
     onDown: (() -> Unit)? = null,
     /** True for the bar a page opens with: it can't take focus until the page has. */
     waitForPage: Boolean = false,
+    /** Takes focus to the bar's first item (Home), for jumps from elsewhere. */
+    homeFocus: FocusRequester? = null,
 ) {
     val network by rememberNetworkStatus()
     // The focused item, or -1 while focus is elsewhere
@@ -185,18 +187,37 @@ fun NavBar(
     // page then takes it. Until the page has, the bar can't take focus, so the white disc
     // doesn't dart to Home and back as a page opens.
     var ready by remember { mutableStateOf(!waitForPage) }
+    // The name shown while the bar has focus, kept (not as state) while it fades out
+    val lastName = remember { arrayOf("") }
     LaunchedEffect(Unit) {
         if (ready) return@LaunchedEffect
         delay(ReadyMs)
         ready = true
     }
-    Box(
+    Row(
         modifier.onPreviewKeyEvent { event ->
             if (onDown == null || event.key != Key.DirectionDown) return@onPreviewKeyEvent false
             if (event.type == KeyEventType.KeyDown) onDown()
             true
         },
+        verticalAlignment = Alignment.CenterVertically,
     ) {
+        // While the bar has focus, the focused item's name, to its left: the icons alone
+        // don't say where Wi-Fi or the gear lead
+        androidx.compose.animation.AnimatedVisibility(
+            visible = active,
+            enter = androidx.compose.animation.fadeIn(tween(Motion.Quick)) + androidx.compose.animation.expandHorizontally(tween(Motion.Quick), expandFrom = Alignment.End),
+            exit = androidx.compose.animation.fadeOut(tween(Motion.Quick)) + androidx.compose.animation.shrinkHorizontally(tween(Motion.Quick), shrinkTowards = Alignment.End),
+        ) {
+            val name = NavItem.entries.getOrNull(focused)?.label ?: lastName[0]
+            lastName[0] = name
+            Text(
+                name,
+                style = TextStyle(fontFamily = Flex, color = Palette.TextPrimary, fontSize = 18.sp, fontWeight = FontWeight(560), shadow = TextShadow),
+                maxLines = 1,
+                modifier = Modifier.padding(end = 12.dp),
+            )
+        }
         Box(Modifier.glass(RoundedCornerShape(50)).padding(BarPad)) {
             Box(
                 Modifier
@@ -233,6 +254,7 @@ fun NavBar(
                             .semantics { contentDescription = if (item == NavItem.Internet) tr("Internet: ") + network.label else item.label }
                             .onFocusChanged { if (it.isFocused) focused = item.ordinal else if (focused == item.ordinal) focused = -1 }
                             .then(if (item == NavItem.Settings && settingsFocus != null) Modifier.focusRequester(settingsFocus) else Modifier)
+                            .then(if (item == NavItem.Home && homeFocus != null) Modifier.focusRequester(homeFocus) else Modifier)
                             .then(if (ready) Modifier else Modifier.focusProperties { canFocus = false })
                             .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) {
                                 NavPress.press(from = here, pressed = item.ordinal)
@@ -243,12 +265,9 @@ fun NavBar(
                         when (item) {
                             NavItem.Home -> HomeIcon(tint, 22.dp)
                             NavItem.Search -> SearchIcon(tint, 22.dp)
-                            // Always the plain Wi-Fi symbol (wired or not), crossed out and red when offline
-                            NavItem.Internet -> WifiIcon(
-                                if (network.link == Link.Offline) network else NetworkStatus(Link.WiFi, 4, false),
-                                if (network.link == Link.Offline && !on) OfflineRed else tint,
-                                22.dp,
-                            )
+                            // Always the plain Wi-Fi symbol: it is a button for the Internet page. Being
+                            // offline is said beside the greeting, not by making the button look broken
+                            NavItem.Internet -> WifiIcon(NetworkStatus(Link.WiFi, 4, false), tint, 22.dp)
                             NavItem.Settings -> GearIcon(tint, 23.dp)
                         }
                     }
@@ -292,7 +311,11 @@ fun greetingFor(hour: Int): String = when (hour) {
     else -> tr("Good night")
 }
 
-/** The greeting above the widgets. The clock and weather cards already say the date and place. */
+/**
+ * The greeting above the widgets. The clock and weather cards already say the date and
+ * place. When the TV is offline, a small note beside it says so (the bar's Wi-Fi button
+ * stays a plain button for the Internet page).
+ */
 @Composable
 fun Greeting(modifier: Modifier = Modifier) {
     val now by produceState(LocalDateTime.now()) {
@@ -301,10 +324,29 @@ fun Greeting(modifier: Modifier = Modifier) {
             delay(60_000L - System.currentTimeMillis() % 60_000L)
         }
     }
-    Text(
-        greetingFor(now.hour),
-        style = TextStyle(fontFamily = Flex, color = Palette.TextPrimary, fontSize = 30.sp, fontWeight = FontWeight(400), shadow = TextShadow),
-        maxLines = 1,
-        modifier = modifier,
-    )
+    val network by rememberNetworkStatus()
+    Row(modifier, verticalAlignment = Alignment.CenterVertically) {
+        Text(
+            greetingFor(now.hour),
+            style = TextStyle(fontFamily = Flex, color = Palette.TextPrimary, fontSize = 30.sp, fontWeight = FontWeight(400), shadow = TextShadow),
+            maxLines = 1,
+        )
+        if (network.link == Link.Offline) {
+            Row(
+                Modifier
+                    .padding(start = 14.dp)
+                    .glass(RoundedCornerShape(50))
+                    .padding(horizontal = 12.dp, vertical = 5.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                WifiIcon(network, OfflineRed, 16.dp)
+                Text(
+                    tr("Offline"),
+                    style = TextStyle(fontFamily = Flex, color = Palette.TextPrimary, fontSize = 15.sp, fontWeight = FontWeight(560)),
+                    maxLines = 1,
+                    modifier = Modifier.padding(start = 7.dp),
+                )
+            }
+        }
+    }
 }

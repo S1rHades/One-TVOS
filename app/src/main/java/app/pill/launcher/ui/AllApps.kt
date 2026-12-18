@@ -185,8 +185,8 @@ fun ChipRow(
 
 /**
  * An app in All apps: a frosted card in the app's own colour, its icon, name and kind.
- * OK opens the app; holding OK (or Menu) opens its menu. Focus lifts it, outlines it in
- * white and lets its colour glow.
+ * OK opens the app; holding OK (or Menu) opens its menu. Focus lifts it, rings it in
+ * white as a focused favourite is, and lets its colour glow.
  */
 @Composable
 fun AppCard(
@@ -198,10 +198,10 @@ fun AppCard(
 ) {
     val input = rememberTileInput(onOpen, onMenu)
     val active = input.active
-    val scale by animateFloatAsState(if (active) 1.08f else 1f, FocusSpring, label = "cardScale")
+    val scale by animateFloatAsState(if (active) 1.1f else 1f, FocusSpring, label = "cardScale")
     val ring by animateFloatAsState(if (active) 1f else 0f, tween(Motion.Quick), label = "cardRing")
     // No shadow at rest: drawing one under every card is costly on TV hardware
-    val lift by animateDpAsState(if (active) 18.dp else 0.dp, label = "cardLift")
+    val lift by animateDpAsState(if (active) 24.dp else 0.dp, label = "cardLift")
     val accent = Color(app.accent)
 
     Box(
@@ -230,7 +230,8 @@ fun AppCard(
                 )
                 .border(1.dp, Color(0x33FFFFFF), CardShape),
         )
-        Box(Modifier.fillMaxSize().graphicsLayer { alpha = ring }.border(2.5.dp, Palette.Focus, CardShape))
+        // The same white ring as a focused favourite: thick enough to find from the sofa
+        Box(Modifier.fillMaxSize().graphicsLayer { alpha = ring }.border(3.5.dp, Palette.Focus, CardShape))
         Column(Modifier.fillMaxSize().padding(12.dp)) {
             AppIcon(app, depth = { 0f }, modifier = Modifier.size(38.dp).clip(Squircle))
             Spacer(Modifier.weight(1f))

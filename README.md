@@ -56,13 +56,17 @@ Favourites are app icons, in one row that scrolls or wrapped onto more rows (**S
 
 ### The bar and glass motion
 
-The bar at the top right holds **Home** and **Search**, then a divider, **Wi-Fi** (the Internet page) and **Settings**. Press **Up** from the widgets to reach it, and **Down** to go back to the widgets (or the notification bar when no widget takes focus, or All apps when you are there). A white disc follows focus along the bar, setting off from the section you're in and fading where it is when you leave the bar, while a grey disc stays on the section you're in. Press **OK** on an item and the grey disc glides from the section you were in into it, under the white one, as its page opens; the page takes focus straight away, without it stopping on the bar first. Settings opens over whatever page is showing, and Back returns to it. The Wi-Fi icon turns red when the TV is offline. The bar stays in the same place on every page and panel, which all start below it, and it works from there too: Home closes whatever is open.
+The bar at the top right holds **Home** and **Search**, then a divider, **Wi-Fi** (the Internet page) and **Settings**. Press **Up** from the widgets to reach it, and **Down** to go back to the widgets (or the notification bar when no widget takes focus, or All apps when you are there). A white disc follows focus along the bar, setting off from the section you're in and fading where it is when you leave the bar, while a grey disc stays on the section you're in. Press **OK** on an item and the grey disc glides from the section you were in into it, under the white one, as its page opens; the page takes focus straight away, without it stopping on the bar first. Settings opens over whatever page is showing, and Back returns to it. While the bar has focus, the focused item's name shows beside it (Home, Search, Internet, Settings). When the TV is offline, a small **Offline** note sits beside the greeting; the bar's Wi-Fi stays a plain button for the Internet page. The bar stays in the same place on every page and panel, which all start below it, and it works from there too: Home closes whatever is open.
+
+**Holding** a direction jumps: hold **Up** anywhere on the home screen or in All apps to go straight to the bar, and hold **Down** on the first page to go straight to All apps. A tap still moves one row. Coming back to the favourites, from the bar, the notification bar, All apps or with **Back**, focus lands on the favourite you left, not the first one.
+
+<p align="center"><img src="docs/screenshots/nav-bar.png" width="70%" alt="The home screen with the bar focused after holding Up: Home in white, the word Home beside the bar, an Offline note beside Good afternoon, and All apps, 18, Hold Down to jump there under the favourites"><br><sub><b>A held Up</b>: straight to the bar, which says where its items lead.</sub></p>
 
 Every page opens the same way. The photo behind blurs and dims, the page dissolves in from frosted glass, and its parts come into focus one after another in reading order. Back reverses it. The blur needs Android 12 or later; older TVs get the same timing as a plain fade.
 
 ### All apps
 
-Press **Down** from Favorites for every app as a card in its own colour. Chips above the grid show only the video, music or game apps: move to a chip and press **OK**. The kind comes from what each app says about itself, then from its name.
+Press **Down** from Favorites for every app as a card in its own colour; a line under the favourites (**All apps, 18 · Hold Down to jump there**) says it is there. A focused card gets the same thick white ring as a focused favourite. Chips above the grid show only the video, music or game apps: move to a chip and press **OK**. The kind comes from what each app says about itself, then from its name.
 
 <table>
   <tr>
@@ -130,9 +134,9 @@ Below are the web shortcuts made so far; **OK** twice on one removes it.
 
 ### Search
 
-**Search** in the bar opens a panel that finds any app by name. It opens on a strip of letters: **Left** / **Right** and OK spell a name with no keyboard, the matches narrow as you go, and letters that no app's name continues with are dimmed. **Delete** and **Space** are at the start of the strip. The remote's search key opens it too. Search ignores accents, capitals and hyphens ("ain" finds "Aïn"), and when nothing matches it allows one slip in a word of four letters or more, so "recipies" still finds Recipes. The TV keyboard is still there: **Up** to the search field, then OK.
+**Search** in the bar opens a panel that finds any app by name. It opens on a grid of letters, seven to a row like a TV keyboard, so any letter is a few presses away: the arrows and OK spell a name with no keyboard, the matches fill in beside the grid as you go (**Right** from the grid's edge reaches them), and letters that no app's name continues with are dimmed. **Delete** follows Z; **Space** and **123** (the digits, with **ABC** to come back) are the last row. The remote's search key opens it too. Search ignores accents, capitals and hyphens ("ain" finds "Aïn"), and when nothing matches it allows one slip in a word of four letters or more, so "recipies" still finds Recipes. The TV keyboard is still there: **Up** to the search field, then OK.
 
-<p align="center"><img src="docs/screenshots/search.png" width="70%" alt="The search panel below the bar: ma in the field, the letter strip with A focused and letters that lead nowhere dimmed, and Maps and Cinema as the matches"></p>
+<p align="center"><img src="docs/screenshots/search.png" width="70%" alt="The search panel below the bar: ma in the field, a grid of letters seven to a row with A focused, Delete after Z, Space and 123 in the last row, letters that lead nowhere dimmed, and 2 apps, Maps and Cinema, beside the grid"></p>
 
 ### Widgets
 
@@ -307,7 +311,7 @@ On TVs that ignore that command, turning off the stock launcher works too (turn 
 
 The `latest` release is rebuilt automatically every time `main` changes, so installing it again always gets you the newest version.
 
-Every version also keeps its own release, named after it (**Pill Launcher 4.6.1**, tag `v4.6.1`, file `pill-launcher-4.6.1.apk`), so an older version stays downloadable: `https://github.com/S1rHades/One-TVOS/releases/download/v4.6.1/pill-launcher-4.6.1.apk`. The newest is titled **Pill Launcher 4.6.1 (latest)** and holds the same file under its version's name, plus `launcher.apk`, the copy behind the link above that never changes. Releases from 2.5 on are kept; older ones weren't saved.
+Every version also keeps its own release, named after it (**Pill Launcher 4.7**, tag `v4.7`, file `pill-launcher-4.7.apk`), so an older version stays downloadable: `https://github.com/S1rHades/One-TVOS/releases/download/v4.7/pill-launcher-4.7.apk`. The newest is titled **Pill Launcher 4.7 (latest)** and holds the same file under its version's name, plus `launcher.apk`, the copy behind the link above that never changes. Releases from 2.5 on are kept; older ones weren't saved.
 
 ### Backing up your settings
 
@@ -326,7 +330,8 @@ If the launcher won't open, use the TV's own **Settings → Apps → Pill Launch
 | To | Press |
 | --- | --- |
 | Open an app | **OK** |
-| Reach the bar at the top right, and leave it | **Up** from the widgets; **Down** goes back to them |
+| Reach the bar at the top right, and leave it | **Up** from the widgets, or hold **Up** from anywhere; **Down** goes back |
+| Jump to All apps | Hold **Down** on the home screen |
 | Reach the notification bar | **Down** from the widgets (or **Up** from Favorites) |
 | See every notification | **OK** on the bell in the notification bar; **Back** folds it up |
 | Act on a notification, or dismiss it | **OK** on it, or hold **OK** |
@@ -353,7 +358,7 @@ If the launcher won't open, use the TV's own **Settings → Apps → Pill Launch
 | Remove a web shortcut | Hold **OK** on its tile → **Remove shortcut**, or **OK** twice on it in Add an app or website |
 | See all apps | **Down** from Favorites |
 | Show only video, music or game apps | **Down** to the chips above All apps, **Left** / **Right**, then **OK** |
-| Find an app | The remote's search key, or **Search** in the bar, then letters from the strip (**Left** / **Right**, OK), or **Up** to the field for the keyboard |
+| Find an app | The remote's search key, or **Search** in the bar, then letters from the grid (arrows, OK), or **Up** to the field for the keyboard |
 | Test the internet speed, or open Wi-Fi settings | **Wi-Fi** in the bar, then **Start test** or **Network settings** |
 | See if a VPN is on | The Internet page says so |
 | Change how favourites are laid out | **Settings → Home screen → Favorites row → Layout**: Scroll or Wrap |
@@ -508,7 +513,7 @@ gradle :app:testDebugUnitTest --tests '*Screenshots*'  # re-render docs/screensh
 
 **Text and translations.** The code is written in English: anything shown on screen goes through `tr("…")` (with `%1$s`, `%2$s` for values), and `Translations.kt` gives the French and the Arabic for each English text. A test (`everyTextIsTranslated`) reads the source and fails the build when a text has no translation or a translation has the wrong places for its values, so a new text can't ship in English only. Titles that enums carry (widget names, settings pages) translate when read. Rows that run with the reading direction use `rowStep()` for Left / Right, so they work right to left.
 
-**Builds are automated.** `.github/workflows/build.yml` runs every test and then builds the APK for every pull request and push, so a failing test stops a release; builds of `main` publish a release for the version in `app/build.gradle.kts` (for example `v4.6.1`) and replace the `latest` release. `.github/workflows/screenshots.yml` re-renders the README screenshots at 1920×1080 and commits them; it runs on pushes that change the app, or from the Actions tab. `.github/scripts/check_readme.py` fails the build when this README falls behind the app: a picture that doesn't exist, a rendered screenshot that isn't shown, a picture left over that nothing renders or shows, a source file missing from Architecture, or a version it doesn't name.
+**Builds are automated.** `.github/workflows/build.yml` runs every test and then builds the APK for every pull request and push, so a failing test stops a release; builds of `main` publish a release for the version in `app/build.gradle.kts` (for example `v4.7`) and replace the `latest` release. `.github/workflows/screenshots.yml` re-renders the README screenshots at 1920×1080 and commits them; it runs on pushes that change the app, or from the Actions tab. `.github/scripts/check_readme.py` fails the build when this README falls behind the app: a picture that doesn't exist, a rendered screenshot that isn't shown, a picture left over that nothing renders or shows, a source file missing from Architecture, or a version it doesn't name.
 
 <details>
 <summary><b>Architecture</b></summary>
@@ -548,7 +553,7 @@ app/src/main/java/app/pill/launcher/
   ui/
     LauncherScreen.kt    the home screen: greeting, widgets, favourites, All apps below, page scrolling
     LauncherParts.kt     the home screen's smaller pieces: page scrolling, the idle presentation, titles, the toast
-    NavBar.kt            the bar at the top right (Home, Search, Wi-Fi, Settings) and the greeting
+    NavBar.kt            the bar at the top right (Home, Search, Wi-Fi, Settings), its names on focus, and the greeting with the Offline note
     RenameDialog.kt      Rename… from the app menu
     NotificationBar.kt   the notification bar under the widgets, its list, the bell and Files buttons
     FilesPage.kt         the Files page: receiving, the TV's files as cards, the photo viewer, QR codes
