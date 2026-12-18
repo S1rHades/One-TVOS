@@ -1,4 +1,4 @@
-# Phone page rebuild: Astryx, the Handoff figure and Hallmark's floor
+# Pill Launcher polish: the TV screens first, then the phone page
 
 *   **Author:** S1rHades
 *   **Status:** Draft
@@ -9,6 +9,107 @@
 
 ## Overview
 
+Pill Launcher is the home screen of an Android TV, used from the sofa with a
+D-pad remote, about three metres from a 1080p panel. The author asked for this
+work to centre on the TV screens: the home screen, All apps, the hold-OK menus
+and Settings. Part A covers them; Part B, the web page phones open to send files,
+follows as drafted earlier.
+
+Two rounds already shipped and are context, not scope:
+
+*   **4.7, navigation:** hold Up or Down to jump, return to the favourite you left,
+    a letter grid for search, names in the top bar.
+*   **4.8, unslop polish (pull request #78):** sentence-case labels, neutral
+    shadows, drawn icons, spacing on a 4 dp grid, calmer focus springs.
+
+```text
+ What a remote press reaches on the home screen today
+
+   [ bar: Home  Search  Wi-Fi  Settings ]  <- hold Up
+   [ widgets: clock | weather | football ]
+   [ notification bar                    ]
+   [ favourites: C  L  M  P  P           ]  <- starting focus
+     All apps, 18   Hold Down to jump there
+   [ All apps: chips + coloured cards    ]  <- hold Down
+
+ Hold OK on an app      -> menu: Add to Favorites, Rename..., App info, Uninstall
+ Hold OK on a widget    -> menu: Widget settings, Move left, Move right, Remove
+ Hold OK on a favourite -> move mode: Left / Right in place, OK to drop
+```
+
+## Part A: the TV screens
+
+### The Problem
+
+What is still wrong after 4.8, from the 4.8 screenshots and the audits:
+
+*   **Two ways to move one kind of thing.** A favourite moves in place: hold OK,
+    then Left and Right, then OK. A widget moves through its menu, one step per
+    "Move left" or "Move right", reopening the menu each time. Someone who learnt
+    one will try it on the other and it will not work.
+*   **Menus are plain text lists.** The app menu and the widget menu are lists of
+    words with no icons, the focused line a white bar. "Rename..." uses three
+    full stops. Destructive lines (Uninstall, Remove widget) are only told apart
+    by red text. At three metres the eye reads shapes before words, so every
+    line costs a read.
+*   **Settings hides where you are.** It is one overlay list; opening a section
+    replaces the list, so the path back is not visible. Row descriptions are cut
+    off ("Updates, backup, free up memory, network, displ...").
+*   **Small text.** 15 places still set text at 12 sp or less (11 sp once): card
+    sub-labels, prayer times, menu sub-lines, the All apps card categories. On
+    a 1080p TV at sofa distance these are the first words that blur.
+*   **Two looks for one app.** On the home screen an app is its icon. In All apps
+    it is a card tinted with its colour, a letter tile and a name. Both are fine
+    alone; side by side they make the same app look like two things.
+
+What could argue against doing this round at all:
+
+*   4.7 and 4.8 already changed much; a third round soon after risks change for
+    its own sake. Each fix below names the press or the read it saves, and is
+    dropped if it saves none.
+*   The 4 dp spacing and sentence-case labels in 4.8 have not yet been seen on
+    the real TV. If they read worse there, that comes before anything here.
+
+### Goals
+
+*   **T1. One way to move.** Widgets move like favourites: hold OK, Left and
+    Right in place, OK to drop. "Move left" and "Move right" leave the widget
+    menu. Checked by a screenshot test that moves a widget with three presses.
+*   **T2. Menus you read by shape.** Every hold-OK menu line gets a drawn line
+    icon in the stroke of the bar's icons; destructive lines sit last behind a
+    divider; a real ellipsis replaces "...". Checked by the menu screenshots and
+    a test that every menu line has an icon.
+*   **T3. Settings shows where you are.** Sections on the left stay visible while
+    a section's rows show on the right, each row with its current value on the
+    right edge. Back goes to the section list. Checked by the Settings
+    screenshots and a navigation test (Right into rows, Back out).
+*   **T4. Readable from the sofa.** No text under 13 sp anywhere on the TV.
+    Checked by a unit test that scans the UI sources for smaller sizes.
+*   **T5. Nothing slower.** Every task in the 4.7 press counts (open an app,
+    search "maps", reach Settings) takes the same or fewer presses.
+
+### Non-Goals
+
+*   Changing the photos, the frosted glass, the layout of the home screen or the
+    widgets themselves.
+*   The website TV view (the shortcut sites): set aside by the author until later.
+*   New features or new settings.
+
+### Open Questions
+
+*   **All apps: cards or icons?** Keep the coloured cards, or show the same
+    icon as the home screen with the name under it.
+*   **13 sp or larger?** Whether T4's floor should be 14 sp, which pushes some
+    card lines out on narrow cards.
+*   **The greeting.** unslop prefers the context ("Friday evening") to a greeting
+    ("Good afternoon"); it is a feature, so it stays unless the author says.
+
+--------------------------------------------------------------------------------
+
+## Part B: the phone page
+
+### Overview
+
 Pill Launcher runs a small web server on the TV (`FileShare.kt`). A phone on the
 same Wi-Fi opens it, pairs once with a 6-digit code shown on the TV, then sends
 files and links and downloads what the TV holds. The page the phone sees is one
@@ -16,17 +117,40 @@ hand-written file, `app/src/main/assets/share/index.html` (9.3 KB: markup, style
 and script together, no build step). The server reads it from the APK and serves
 it as it is.
 
+```text
+ Today                                    After the rebuild
+ -----                                    -----------------
+ Phone browser                            Phone browser
+     |  GET /                                 |  GET /
+     v                                        v
+ FileShare.kt (TV) ── reads ──┐           FileShare.kt (TV) ── reads ──┐
+     |  /api/pair /files       |              |  same /api/* calls       |
+     |  /upload /link          |              |                          |
+     v                         v              v                          v
+ index.html, 9.3 KB, written by hand      index.html, built by Node in CI
+                                          from React + Astryx + Handoff figure
+                                          (one file, styles and script inside)
+
+ Build:  Gradle ──> APK                   Build:  Node bundle ──> assets/ ──> Gradle ──> APK
+```
+
+```text
+ Page size (raw, before gzip)
+ today's page          |█ 9.3 KB
+ Astryx stylesheet     |██████████████████████████████████████ 341 KB (whole sheet, unminified)
+ React + React DOM     |███████████████ about 140 KB (minified)
+```
+
 This document decides how to rebuild that page with the Astryx design system,
 add the Hairline "Handoff" figure, and clear the five floor failures Hallmark's
 audit found. The author has already chosen a full rebuild in React with Astryx
 components, bundled into one file at build time. The document works out what
 that costs and how to do it without breaking pairing or uploads.
 
-The TV app's own polish (the unslop passes: sentence-case labels, neutral
-shadows, drawn icons, the 4 dp grid, calmer springs) was approved on its own and
-is being built separately. It is context here, not part of this design.
+Part B comes second: the author put the TV screens first. Its goals are numbered
+P1 to P6 so they do not mix with Part A's.
 
-## The Problem
+### The Problem
 
 What is wrong today, from the audits in the brief:
 
@@ -65,38 +189,38 @@ What the rebuild puts at risk, stated before any benefit:
     author's to make, and it was made; this document records the cost so it is
     made with eyes open.
 
-## Goals
+### Goals
 
-*   **G1. Same behaviour.** Every flow that works today still works: pair with a
+*   **P1. Same behaviour.** Every flow that works today still works: pair with a
     code, see the TV's files, download one, upload one or more with progress,
     send a link, and the error messages when the TV stops sharing. Checked by a
     test that drives the built page against a fake server.
-*   **G2. Hallmark floor clean.** `sloplint --render` on the built page reports 0
+*   **P2. Hallmark floor clean.** `sloplint --render` on the built page reports 0
     FAIL. Each REFLEX is fixed or waived with a written reason.
-*   **G3. One file at runtime.** The server keeps serving a single
+*   **P3. One file at runtime.** The server keeps serving a single
     `share/index.html` with its script and styles inside. No change to
     `FileShare.kt` beyond what the size needs, and no network requests to
     anywhere but the TV.
-*   **G4. A reproducible build.** One command builds the page. CI runs it before
+*   **P4. A reproducible build.** One command builds the page. CI runs it before
     Gradle, and fails the build if the committed page differs from a fresh build.
-*   **G5. Size budget.** The built page stays under a limit the author sets in
+*   **P5. Size budget.** The built page stays under a limit the author sets in
     this document (see Open Questions), measured gzipped and raw.
-*   **G6. The Handoff figure on the first screen**, with a still drawing when
+*   **P6. The Handoff figure on the first screen**, with a still drawing when
     reduced motion is on, and no effect on how fast the code field or file picker
     can be used.
 
-## Non-Goals
+### Non-Goals
 
 *   Changing the server's API, the pairing scheme or the token.
 *   New features on the phone page (folders, previews, delete from the phone).
-*   The TV app's screens. The unslop passes are tracked separately.
+*   The TV app's screens: Part A covers them.
 *   A second page, routing, or a service worker. The page stays one screen with
     two states (ask for the code, then share).
 *   Theming the phone page from the TV's current photo or accent.
 
-## Open Questions
+### Open Questions
 
-*   **Size budget (G5).** What is the largest built page acceptable in the APK and
+*   **Size budget (P5).** What is the largest built page acceptable in the APK and
     on an old phone: 150 KB, 300 KB, or no limit?
 *   **Committed output or built in CI only.** Is the bundled `index.html`
     committed to the repository (reviewable, works without Node locally), or only
