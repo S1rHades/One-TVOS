@@ -370,3 +370,57 @@ fails the pull request instead of shipping a stale page. Gradle and the local
 tests keep working without Node. The cost the author accepted: a file of a few
 hundred kilobytes changes in every pull request that touches the page.
 
+
+--------------------------------------------------------------------------------
+
+## Alternatives Considered
+
+The predecessor brief has no list of rejected options, so this section records
+the ones the author turned down in the conversation that led here, with the
+reason each lost.
+
+### Direction for the TV look
+
+*   **A new look from a purple Smart-TV dashboard reference** (big coloured app
+    cards, a central search field, a bold dated header). Rejected by author: set
+    aside in favour of a second reference; the favourites-as-cards part also
+    undid the icons-only favourites chosen in 3.3.1.
+*   **A "Command" look from a HUD reference** (tabs instead of the icon bar, a
+    big capital title, one NOW panel of thin numbers, framed squares with corner
+    brackets). Rejected by author: "I did not like the last plan." It replaced
+    the photo-and-glass character the launcher is built around.
+*   **Chosen: keep the current design and fix what the audits found** (4.7
+    navigation, 4.8 unslop polish, this document's T1 to T5).
+
+### T1: where the moving state lives
+
+*   **A separate widget tracker beside the favourites one.** Rejected by author:
+    two near-copies of the key handling would have to change together.
+*   **Moving state kept inside the widget row.** Rejected by author: the state
+    could be lost when the row redraws or scrolls.
+*   **Chosen: one shared tracker** (Technical Plan, T1).
+
+### T3: Settings
+
+*   **Keep one column, add a breadcrumb line** ("Settings › Home screen") at the
+    top of each page. Smaller change, but the list of sections stays hidden, so
+    moving to another section still costs Back then Down. Not put to the author
+    as a choice: it fixes only the "where am I" half of the problem, not the
+    "where else can I go" half.
+*   **Two panes everywhere, Widgets pages included.** Rejected in the plan: the
+    wide panel would cover the home screen those pages use as a live preview.
+
+### Phone page
+
+*   **Astryx tokens only in the existing hand-written page.** Fixes Hallmark's
+    floor and takes Astryx's spacing, colour and focus values with no build
+    step and no size growth. Rejected by author: chose the full React rebuild
+    with Astryx components.
+*   **Fix Hallmark's floor failures by hand, no Astryx.** Under an hour of
+    work. Rejected by author for the same reason: it brings neither the
+    design system nor the figure's setting.
+*   **Built page made only in CI.** Rejected by author: local builds and tests
+    without Node would ship no phone page.
+*   **Hairline figures "Tray" (an empty drawer for the empty file list) and
+    "Keypad" (keycaps for the pairing code).** Rejected by author in favour of
+    "Handoff", which shows what the page is for at the moment you use it.
