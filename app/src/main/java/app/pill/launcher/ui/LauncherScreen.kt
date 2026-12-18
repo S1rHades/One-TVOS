@@ -744,6 +744,16 @@ fun LauncherScreen(
                                     translationY = c * (previewTop.toPx() - Spacing.ScreenV.toPx() * target)
                                 }
                             }
+                            // A widget being moved takes the arrows wherever focus is on the home screen,
+                            // so the move can't get stuck if closing its menu put focus somewhere else
+                            .then(
+                                (moving as? Moving.Widget)?.let { m ->
+                                    Modifier.moveKeys(
+                                        onStep = { by -> onSettingsChange(settings.copy(widgets = settings.widgets.moved(m.kind, by))) },
+                                        onDone = { moving = null; toast = Toast(tr("Done")) },
+                                    )
+                                } ?: Modifier,
+                            )
                             // A held Up jumps to the bar, a held Down from the first page into All apps
                             .onPreviewKeyEvent { e ->
                                 if (e.key != Key.DirectionUp && e.key != Key.DirectionDown) return@onPreviewKeyEvent false
@@ -822,14 +832,6 @@ fun LauncherScreen(
                                             true
                                         }
                                         .focusGroup()
-                                        .then(
-                                            (moving as? Moving.Widget)?.let { m ->
-                                                Modifier.moveKeys(
-                                                    onStep = { by -> onSettingsChange(settings.copy(widgets = settings.widgets.moved(m.kind, by))) },
-                                                    onDone = { moving = null; toast = Toast(tr("Done")) },
-                                                )
-                                            } ?: Modifier,
-                                        )
                                         .idlePresentation(focus = { idleFocus }, shift = { idleShift.value }),
                                     onOpenClock = { clockOpen = true },
                                     onOpenWeather = { forecastOpen = true },
