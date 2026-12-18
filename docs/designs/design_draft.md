@@ -84,7 +84,8 @@ What could argue against doing this round at all:
     a section's rows show on the right, each row with its current value on the
     right edge. Back goes to the section list. Checked by the Settings
     screenshots and a navigation test (Right into rows, Back out).
-*   **T4. Readable from the sofa.** No text under 13 sp anywhere on the TV.
+*   **T4. Readable from the sofa.** No text under 13 sp anywhere on the TV (floor
+    chosen by the author).
     Checked by a unit test that scans the UI sources for smaller sizes.
 *   **T5. Nothing slower.** Every task in the 4.7 press counts (open an app,
     search "maps", reach Settings) takes the same or fewer presses.
@@ -96,14 +97,12 @@ What could argue against doing this round at all:
 *   The website TV view (the shortcut sites): set aside by the author until later.
 *   New features or new settings.
 
-### Open Questions
+### Decided Questions
 
-*   **All apps: cards or icons?** Keep the coloured cards, or show the same
-    icon as the home screen with the name under it.
-*   **13 sp or larger?** Whether T4's floor should be 14 sp, which pushes some
-    card lines out on narrow cards.
-*   **The greeting.** unslop prefers the context ("Friday evening") to a greeting
-    ("Good afternoon"); it is a feature, so it stays unless the author says.
+*   **All apps keeps its coloured cards** (author). The two looks for one app stay
+    in this round; Problem's last point is accepted, not fixed.
+*   **The text floor is 13 sp** (author).
+*   **The greeting stays** as it is.
 
 ### Technical Plan
 
@@ -199,7 +198,7 @@ column, sliding between them.
 
 #### T4. A floor for text size
 
-*   Raise the 15 sizes at 12 sp or less to 13 sp (or the author's floor).
+*   Raise the 15 sizes at 12 sp or less to 13 sp.
 *   A unit test in `DataTest` reads the `ui` sources and fails on any
     `fontSize = N.sp` or `lineStyle(N.sp` below the floor. It is a source scan,
     not a render check: a size computed at run time escapes it, which is
@@ -256,7 +255,7 @@ components, bundled into one file at build time. The document works out what
 that costs and how to do it without breaking pairing or uploads.
 
 Part B comes second: the author put the TV screens first. Its goals are numbered
-P1 to P6 so they do not mix with Part A's.
+P1 to P7 so they do not mix with Part A's.
 
 ### The Problem
 
@@ -306,16 +305,18 @@ What the rebuild puts at risk, stated before any benefit:
 *   **P2. Hallmark floor clean.** `sloplint --render` on the built page reports 0
     FAIL. Each REFLEX is fixed or waived with a written reason.
 *   **P3. One file at runtime.** The server keeps serving a single
-    `share/index.html` with its script and styles inside. No change to
-    `FileShare.kt` beyond what the size needs, and no network requests to
-    anywhere but the TV.
+    `share/index.html` with its script and styles inside, and the page makes no
+    network requests to anywhere but the TV. `FileShare.kt` changes in one
+    place only: it writes the TV's language into the page as it serves it.
 *   **P4. A reproducible build.** One command builds the page. CI runs it before
     Gradle, and fails the build if the committed page differs from a fresh build.
-*   **P5. Size budget.** The built page stays under a limit the author sets in
-    this document (see Open Questions), measured gzipped and raw.
+*   **P5. Size budget.** The built page stays under 300 KB raw (author's
+    limit); CI fails the build above it.
 *   **P6. The Handoff figure on the first screen**, with a still drawing when
     reduced motion is on, and no effect on how fast the code field or file picker
     can be used.
+*   **P7. The TV's language.** The page shows English, French or Arabic to
+    match the TV, right to left for Arabic (author's choice).
 
 ### Non-Goals
 
@@ -326,15 +327,17 @@ What the rebuild puts at risk, stated before any benefit:
     two states (ask for the code, then share).
 *   Theming the phone page from the TV's current photo or accent.
 
-### Open Questions
+### Decided Questions
 
-*   **Size budget (P5).** What is the largest built page acceptable in the APK and
-    on an old phone: 150 KB, 300 KB, or no limit?
-*   **How much of Astryx to load.** Can the bundle tree-shake the 341 KB
-    stylesheet down to the components used, or does Astryx require the whole
-    sheet?
-*   **Arabic and French.** The TV app is translated; the phone page is English
-    only today. Does the rebuild keep that, or take the TV's language?
+*   **Size budget:** 300 KB raw (author).
+*   **Built page committed to the repository** (author; see Technical Plan).
+*   **Language:** follows the TV's (author).
+*   **Trimming Astryx (checked while drafting):** Astryx's documented setup
+    imports the whole prebuilt `astryx.css` (341 KB). Its components are StyleX
+    atomic classes whose names appear as plain strings in the bundled script, so
+    removing every class the final script never names should trim the sheet to
+    the components used. This is unproven; step B1 of the implementation measures
+    it before anything else is built.
 
 ### Technical Plan
 
@@ -424,3 +427,263 @@ reason each lost.
 *   **Hairline figures "Tray" (an empty drawer for the empty file list) and
     "Keypad" (keycaps for the pairing code).** Rejected by author in favour of
     "Handoff", which shows what the page is for at the moment you use it.
+
+--------------------------------------------------------------------------------
+
+## Non-Functional Requirements
+
+*   **Security:** the phone page talks only to the TV, with the same token as
+    today. The bundle must not load fonts, scripts or images from the internet
+    (checked by the Playwright test, which fails on any request off the fake
+    server). The TV's language is written into the page from a fixed list of
+    three tags, never from a request.
+*   **Performance:** the TV changes add no work per frame. Widget moves reuse
+    `LazyRow.animateItem`. The phone page stays under 300 KB raw.
+*   **Rollout:** two releases, so the TV half ships without waiting on the
+    phone half. Rolling back either is reverting its pull request; there is no
+    stored data to migrate (`settings.widgets` keeps its format).
+
+--------------------------------------------------------------------------------
+
+## Detailed Implementation Plan
+
+Two pull requests, in this order. Paths are from the repository root.
+
+### Release 4.9: the TV screens (goals T1 to T5)
+
+#### 1. `app/src/main/java/app/pill/launcher/ui/LauncherScreen.kt` (Modify)
+
+*   **Type / Scope:** home screen state and menus.
+*   **Proposed Changes:**
+    *   `var moving: String?` becomes `var moving: Moving?` with
+        `sealed interface Moving { data class App(val pkg: String); data class Widget(val kind: WidgetKind) }`,
+        declared in this file next to `WidgetMenuRequest`.
+    *   The pins guard (`if (moving != null && moving !in pins)`) checks only
+        `Moving.App`; a new guard drops a `Moving.Widget` whose kind left
+        `settings.widgets`.
+    *   The widget menu: remove the "Move left" and "Move right" choices; add one
+        `MenuChoice(tr("Move"), icon = MoveIcon)` shown when there are two or
+        more widgets, which sets `moving = Moving.Widget(kind)`.
+    *   Pass `moving` and `onMove`/`onMoveDone` to `WidgetRow`; `onMove` swaps the
+        kind with its neighbour at `index + rowStep(step)` in `settings.widgets`
+        and calls `onSettingsChange`.
+    *   Every `MenuChoice(...)` built here gets an `icon`.
+
+#### 2. `app/src/main/java/app/pill/launcher/ui/FavoritesRow.kt` (Modify)
+
+*   **Type / Scope:** favourites row.
+*   **Proposed Changes:** the moving tile's `onPreviewKeyEvent` block becomes a
+    shared `fun Modifier.moveKeys(onStep: (Int) -> Unit, onDone: () -> Unit)`,
+    declared in this file and used by both rows. `moving: String?` becomes
+    `moving: Moving.App?`. Behaviour unchanged.
+
+#### 3. `app/src/main/java/app/pill/launcher/ui/WidgetCards.kt` (Modify)
+
+*   **Type / Scope:** widget row.
+*   **Proposed Changes:** `WidgetRow` takes `moving: WidgetKind?`, `onMove`,
+    `onMoveDone`. The moving card gets `Modifier.moveKeys(...)`, draws
+    `MoveArrows` (from `FavoritesRow.kt`, made `internal`) over itself, and
+    keeps focus while it moves (a `FocusRequester` per card, requested after
+    each swap). Two `12.sp` texts (card sub-lines) become `13.sp`.
+
+#### 4. `app/src/main/java/app/pill/launcher/ui/AppMenu.kt` (Modify)
+
+*   **Type / Scope:** the shared menu.
+*   **Proposed Changes:** `class MenuChoice(title, hint, warning, act, icon: (@Composable (Color, Dp) -> Unit)? = null)`.
+    `MenuItem` draws the icon in an 18 dp box with a 12 dp gap before the
+    title, tinted with the title's colour. `MenuCard` sorts `warning` choices
+    last and draws a 1 dp line at 10% white above the first one. The app menu's
+    choices get icons; "Rename..." becomes "Rename…".
+
+#### 5. `app/src/main/java/app/pill/launcher/ui/MenuIcons.kt` (Create)
+
+*   **Type / Scope:** drawn icons.
+*   **Proposed Changes:** eight `Canvas` icons in the stroke of `SearchIcon`
+    (`SettingsPill.kt`): `StarIcon`, `PencilIcon`, `InfoIcon`, `TrashIcon`,
+    `MoveIcon`, `OpenIcon`, `CheckIcon` (moved from `NotificationBar.kt`),
+    `SlidersIcon` (widget settings). Same signature as the existing icons:
+    `(tint: Color, iconSize: Dp)`.
+
+#### 6. `app/src/main/java/app/pill/launcher/ui/FilesPage.kt`, `ui/WebAppPage.kt` (Modify)
+
+*   **Type / Scope:** the file menu and the web page menu.
+*   **Proposed Changes:** icons on their `MenuChoice`s. The two yes/no
+    questions in `LauncherScreen.kt` (delete an APK, accept a file) keep no
+    icons.
+
+#### 7. `app/src/main/java/app/pill/launcher/ui/SettingsPanel.kt` (Modify)
+
+*   **Type / Scope:** Settings.
+*   **Proposed Changes:**
+    *   A new `var listFocus: SettingsPage` (the category under the remote).
+        When `customizing` is false the panel is about 70% of the screen
+        wide and draws two columns: the category list (always) and
+        `page ?: listFocus` on the right.
+    *   Up and Down in the list update `listFocus` only (the right column
+        follows, not focusable). OK or Right sets `page = listFocus` and moves
+        focus to the page's first row. Back with `page != null` sets
+        `page = null` and returns focus to that category; Back on the list
+        closes, as today.
+    *   When `customizing` is true (Widgets pages) the panel keeps today's
+        width and single column.
+    *   `startPage` (opening straight onto Updates) opens with that category
+        focused on the left and its page focused on the right.
+
+#### 8. `app/src/main/java/app/pill/launcher/ui/SettingsParts.kt` (Modify)
+
+*   **Type / Scope:** settings rows.
+*   **Proposed Changes:** the row that opens a page shows its summary at the
+    right edge (one line, ellipsis) instead of under the title when the panel is
+    in two-column mode; the under-title summary stays in single-column mode.
+
+#### 9. The 13 sp floor (Modify)
+
+*   **Files:** every `ui/*.kt` holding one of the 15 sizes at or under 12 sp
+    (listed by `grep -nE "(fontSize = |lineStyle\()(1[0-2]|[0-9])\.sp" app/src/main/java/app/pill/launcher/ui/*.kt`
+    when the pull request starts). Each becomes `13.sp`.
+
+#### 10. `app/src/main/java/app/pill/launcher/Translations.kt` (Modify)
+
+*   **Proposed Changes:** French and Arabic for "Move" and "Rename…" (the old
+    "Rename..." keys removed).
+
+#### 11. `app/src/test/java/app/pill/launcher/DataTest.kt` (Modify)
+
+*   **Type / Scope:** unit test.
+*   **Proposed Changes:** `textFloor()`: reads every file in
+    `app/src/main/java/app/pill/launcher/ui` and fails, naming file and line, on
+    any `fontSize = N.sp` or `lineStyle(N.sp` with N under 13.
+
+#### 12. `app/src/test/java/app/pill/launcher/Screenshots.kt` (Modify)
+
+*   **Type / Scope:** screenshot and navigation tests.
+*   **Proposed Changes:**
+    *   `moveWidget`: hold OK on the weather widget, OK on Move, Right twice,
+        OK; assert the widget order changed by two and capture `widget-move.png`.
+    *   `menuIcons`: open the app menu and the widget menu; assert every choice
+        node has an icon (a content description per icon); recapture
+        `menu.png` and `widget-menu.png`.
+    *   `settingsTwoPane`: open Settings, Down twice (right column shows
+        Notifications), Right (focus in its first row), Back (focus on
+        Notifications in the list), Back (closed); capture `settings.png` and a
+        new `settings-two-pane.png`.
+    *   The existing favourite move and pin tests run unchanged and must pass
+        before the widget side is added (the cost of the shared tracker).
+
+#### 13. `README.md`, `CHANGELOG.md`, `app/build.gradle.kts` (Modify)
+
+*   **Proposed Changes:** README: widgets move like favourites (Using it table:
+    hold OK on a widget, Move), menus with icons, two-pane Settings, the new
+    pictures with captions; `MenuIcons.kt` in the Architecture list. CHANGELOG
+    `## 4.9`. Version 4.9, code 65.
+
+### Release 5.0: the phone page (goals P1 to P7)
+
+#### B1. Measure first (no file kept)
+
+A spike in a scratch folder bundles a page with the Astryx components the
+plan uses (Button, TextInput, Card, ProgressBar, List) and the trimming step,
+and records the raw and gzipped size. If it is over 300 KB raw, stop and bring
+the numbers back to the author before step B2.
+
+#### B2. `phone/package.json`, `phone/package-lock.json` (Create)
+
+*   **Type / Scope:** build configuration.
+*   **Proposed Changes:** exact versions (no `^`) of `react`, `react-dom` (19),
+    `@astryxdesign/core` and `@astryxdesign/cli` (0.7.28),
+    `@stylexjs/stylex`, `@astryxdesign/theme-neutral`, `vite`,
+    `vite-plugin-singlefile`, `purgecss`, `@playwright/test`. Scripts:
+    `build` (Vite, then trim, then copy to
+    `../app/src/main/assets/share/index.html`), `test` (Playwright).
+
+#### B3. `phone/vite.config.ts`, `phone/scripts/trim.mjs` (Create)
+
+*   **Proposed Changes:** Vite builds `phone/index.html` into one file with
+    `vite-plugin-singlefile` (script and CSS inlined). `trim.mjs` runs PurgeCSS
+    over the inlined CSS with the bundled script as its content, keeps the
+    Astryx theme variables and `:root` rules, writes the result, and exits
+    non-zero over 300 KB raw.
+
+#### B4. `phone/src/api.ts` (Create)
+
+*   **Type / Scope:** the TV calls.
+*   **Proposed Changes:** one function per call, copied in behaviour from
+    today's `index.html`: `pair(code)`, `waitForPair(id)`, `listFiles()`,
+    `fileUrl(name)`, `upload(file, onProgress)` (XMLHttpRequest `PUT`, for
+    progress), `sendLink(url)`. Same header, same error texts.
+
+#### B5. `phone/src/App.tsx`, `phone/src/Ask.tsx`, `phone/src/Share.tsx` (Create)
+
+*   **Proposed Changes:** the two states of today's page (ask for the code,
+    then share) built from the Astryx components the `astryx build` scaffold
+    picks, with Astryx tokens only (no hex or px values). `Share.tsx` shows the
+    Handoff figure at the top.
+
+#### B6. `phone/src/handoff.ts` (Create)
+
+*   **Proposed Changes:** mounts the figure from
+    `docs/designs/hairline/handoff.js` on the Hairline kernel (imported from the
+    skill's `kernel.js`, copied into `phone/src/vendor/`), with reduced motion
+    showing the rest pose.
+
+#### B7. `phone/src/strings.ts` (Create)
+
+*   **Proposed Changes:** every string on the page in English, French and
+    Arabic. The page reads `document.documentElement.lang` and sets `dir`.
+
+#### B8. `app/src/main/java/app/pill/launcher/FileShare.kt` (Modify)
+
+*   **Proposed Changes:** the `page` lambda replaces the first
+    `<html lang="en">` with `<html lang="${Lang.current.tag}">` when serving.
+    `Lang.current` is set whenever the launcher starts, which is before the file
+    server can be reached.
+
+#### B9. `app/src/main/assets/share/index.html` (Modify, generated)
+
+*   **Proposed Changes:** replaced by the build output; committed.
+
+#### B10. `phone/test/flows.spec.ts` (Create)
+
+*   **Type / Scope:** Playwright end-to-end test.
+*   **Proposed Changes:** a small Node server serves the built file and fakes
+    the five calls. Cases: pair with a code; list files and download one;
+    upload two files and see progress reach 100%; send a link; the TV stops
+    sharing (the error text shows); `lang="ar"` lays the page out right to left;
+    no request leaves the fake server.
+
+#### B11. `app/src/test/java/app/pill/launcher/FileShareTest.kt` (Modify)
+
+*   **Proposed Changes:** the served page carries the current language tag.
+
+#### B12. `.github/workflows/build.yml` (Modify)
+
+*   **Proposed Changes:** before the Gradle steps: `actions/setup-node`
+    (Node 22), `npm ci` and `npm run build` in `phone/`,
+    `git diff --exit-code app/src/main/assets/share/index.html`, then
+    `npm test` in `phone/`.
+
+#### B13. `README.md`, `CHANGELOG.md`, `app/build.gradle.kts`, `.gitignore` (Modify)
+
+*   **Proposed Changes:** README: the phone page section with its new
+    screenshot, the build step under building from source, `phone/` in the
+    Architecture list. CHANGELOG `## 5.0`, version 5.0, code 66.
+    `.gitignore`: `phone/node_modules`, `phone/dist`.
+
+### Verification Plan
+
+*   **Build:** `gradle assembleDebug`; for 5.0 also `npm run build` in `phone/`.
+*   **Unit and screenshot tests:** `gradle :app:testDebugUnitTest` (all of
+    today's tests plus `textFloor`, `moveWidget`, `menuIcons`,
+    `settingsTwoPane`).
+*   **README:** `python3 .github/scripts/check_readme.py`.
+*   **Phone page:** `npm test` in `phone/`; Hallmark's
+    `sloplint.mjs app/src/main/assets/share/index.html --render` reports 0
+    FAIL; the size check passes at 300 KB raw.
+*   **Review:** `/ponytail-review` on each pull request before merging; the
+    unslop checklist on the 4.9 screenshots.
+*   **On the TV:** the author checks moving a widget, a menu and Settings on
+    the Shield, since the screenshot tests run without the real photos.
+
+--------------------------------------------------------------------------------
+
+*Drafted with EGM*
