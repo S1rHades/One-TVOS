@@ -330,10 +330,6 @@ What the rebuild puts at risk, stated before any benefit:
 
 *   **Size budget (P5).** What is the largest built page acceptable in the APK and
     on an old phone: 150 KB, 300 KB, or no limit?
-*   **Committed output or built in CI only.** Is the bundled `index.html`
-    committed to the repository (reviewable, works without Node locally), or only
-    produced in CI (no duplicate in git, but the local Robolectric tests and
-    anyone building without Node get no page)?
 *   **How much of Astryx to load.** Can the bundle tree-shake the 341 KB
     stylesheet down to the components used, or does Astryx require the whole
     sheet?
@@ -367,6 +363,10 @@ What the rebuild puts at risk, stated before any benefit:
     downloading, uploading with progress and sending a link (goal P1).
 *   Hallmark's `sloplint --render` runs on the built file in the same job (P2).
 
-> **Decision for the author (P4).** Whether the built page is committed to the
-> repository or produced only in CI is asked after Part A's decision.
+**Decided by the author: the built page is committed.** Every change under
+`phone/` also commits the rebuilt `app/src/main/assets/share/index.html`. CI
+rebuilds it and runs `git diff --exit-code` on that file, so a forgotten rebuild
+fails the pull request instead of shipping a stale page. Gradle and the local
+tests keep working without Node. The cost the author accepted: a file of a few
+hundred kilobytes changes in every pull request that touches the page.
 
