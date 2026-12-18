@@ -74,7 +74,7 @@ Press **Down** from Favorites for every app as a card in its own colour; a line 
     <td width="50%"><img src="docs/screenshots/all-apps-video.png" alt="All apps filtered to Video: the Video chip selected and only the video apps' cards below"><br><sub><b>Chips</b>: only the video, music or game apps.</sub></td>
   </tr>
   <tr>
-    <td width="50%"><img src="docs/screenshots/menu.png" alt="The app menu for Maps over the dimmed home screen: Add to Favorites, App info and Uninstall, each with a line icon, Uninstall set apart below a hairline"><br><sub><b>App menu</b>: hold OK on any app to pin it, move it, see its info or uninstall it. Each choice has its icon; the one that removes something sits apart, at the bottom.</sub></td>
+    <td width="50%"><img src="docs/screenshots/menu.png" alt="The app menu for Maps over the dimmed All apps grid: Add to Favorites, Rename…, App info and, below a hairline, Uninstall, each with a line icon"><br><sub><b>App menu</b>: hold OK on any app to pin it, move it, see its info or uninstall it. Each choice has its icon; the one that removes something sits apart, at the bottom.</sub></td>
     <td width="50%"><img src="docs/screenshots/pin.png" alt="Maps focused in the All apps grid with a message saying Added Maps to Favorites"><br><sub><b>Pinned</b>: a short confirmation, and the app joins Favorites.</sub></td>
   </tr>
 </table>
