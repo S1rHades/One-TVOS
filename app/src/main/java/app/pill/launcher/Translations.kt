@@ -183,6 +183,7 @@ private fun frenchtext2(m: MutableMap<String, String>) {
     m["Football"] = "Football"
     m["Connection"] = "Connexion"
     m["Prayer times"] = "Heures de prière"
+    m["Prayers"] = "Prières"
     m["Other apps"] = "Autres applis"
     // PhotoFeed.kt
     m["The photo list is empty"] = "La liste de photos est vide"
@@ -1112,6 +1113,7 @@ private fun arabictext2(m: MutableMap<String, String>) {
     m["Football"] = "كرة القدم"
     m["Connection"] = "الاتصال"
     m["Prayer times"] = "أوقات الصلاة"
+    m["Prayers"] = "الصلوات"
     m["Other apps"] = "تطبيقات أخرى"
     // PhotoFeed.kt
     m["The photo list is empty"] = "قائمة الصور فارغة"

@@ -137,14 +137,14 @@ private fun TeamList(football: List<Fixtures>, selected: String?, onSelect: (Str
                         // Moving onto a team shows it; there is nothing else to choose
                         .onFocusChanged { if (it.isFocused) onSelect(f.team.id) }
                         .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) { onSelect(f.team.id) }
-                        .padding(horizontal = 10.dp),
+                        .padding(horizontal = 8.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     // A dark disc behind the crest, so a white crest (or its stand-in) shows on the white marker
                     Box(Modifier.size(36.dp).background(if (on) Palette.Ink.copy(alpha = 0.85f) else Color.Transparent, CircleShape), contentAlignment = Alignment.Center) {
                         Crest(Side(f.team.id, f.team.name, f.team.badge), 28.dp)
                     }
-                    Spacer(Modifier.width(10.dp))
+                    Spacer(Modifier.width(8.dp))
                     Column {
                         Text(f.team.name, color = fg, fontSize = 16.sp, fontWeight = FontWeight(650), maxLines = 1, overflow = TextOverflow.Ellipsis)
                         Text(
@@ -167,9 +167,9 @@ private fun MatchCentre(f: Fixtures, now: Instant) {
         Text(tr("No match scheduled yet"), color = Palette.TextSecondary, fontSize = 17.sp, modifier = Modifier.padding(top = 8.dp))
     } else {
         Text(shortCompetition(next.competition), color = Palette.TextSecondary, fontSize = 14.sp, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 4.dp))
-        Spacer(Modifier.height(10.dp))
+        Spacer(Modifier.height(12.dp))
         BigTeams(next, score = false)
-        Spacer(Modifier.height(6.dp))
+        Spacer(Modifier.height(8.dp))
         Text(
             listOfNotNull(kickoffText(next.kickoff, compact = false), next.venue).joinToString(" · "),
             color = Palette.TextSecondary, fontSize = 15.sp, maxLines = 1, overflow = TextOverflow.Ellipsis,
@@ -177,8 +177,8 @@ private fun MatchCentre(f: Fixtures, now: Instant) {
         next.kickoff?.let { k ->
             val left = Duration.between(now, k)
             if (!left.isNegative) {
-                Spacer(Modifier.height(14.dp))
-                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                Spacer(Modifier.height(16.dp))
+                Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                     val parts = if (left.toDays() >= 1) {
                         listOf(left.toDays() to (if (left.toDays() == 1L) tr("day") else tr("days")), left.toHours() % 24 to tr("hours"), left.toMinutes() % 60 to tr("min"))
                     } else {
@@ -199,7 +199,7 @@ private fun MatchCentre(f: Fixtures, now: Instant) {
     } else {
         Spacer(Modifier.height(8.dp))
         BigTeams(last, score = true)
-        Spacer(Modifier.height(6.dp))
+        Spacer(Modifier.height(8.dp))
         Row(verticalAlignment = Alignment.CenterVertically) {
             last.outcome?.let { Outcome(it) }
             Spacer(Modifier.width(8.dp))
@@ -218,7 +218,7 @@ private fun CountBox(n: Long, unit: String) {
             .width(66.dp)
             .clip(RoundedCornerShape(12.dp))
             .background(Color(0x1FFFFFFF))
-            .padding(vertical = 6.dp),
+            .padding(vertical = 8.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Text("$n", style = TextStyle(fontFamily = FlexDisplay, color = Palette.TextPrimary, fontSize = 26.sp, fontWeight = FontWeight(300)), maxLines = 1)
@@ -237,14 +237,14 @@ fun ordinal(n: Int): String {
 private fun BigTeams(match: Match, score: Boolean) {
     Row(verticalAlignment = Alignment.CenterVertically) {
         Crest(match.home, 32.dp)
-        Spacer(Modifier.width(10.dp))
+        Spacer(Modifier.width(12.dp))
         Text(match.home.name, color = Palette.TextPrimary, fontSize = 22.sp, fontWeight = FontWeight(650), maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
         Text(
             if (score && match.homeScore != null && match.awayScore != null) "  ${match.homeScore} – ${match.awayScore}  " else "  v  ",
             color = if (score) Palette.TextPrimary else Palette.TextTertiary, fontSize = 22.sp, fontWeight = if (score) FontWeight(650) else FontWeight.Normal,
         )
         Text(match.away.name, color = Palette.TextPrimary, fontSize = 22.sp, fontWeight = FontWeight(650), maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
-        Spacer(Modifier.width(10.dp))
+        Spacer(Modifier.width(12.dp))
         Crest(match.away, 32.dp)
     }
 }
@@ -260,7 +260,7 @@ internal fun outcomeLetter(outcome: Char): String = when (outcome) {
 private fun Outcome(outcome: Char) {
     val color = when (outcome) { 'W' -> Color(0xFF51CF66); 'L' -> Color(0xFFFF6B6B); else -> Color(0xFFFFD43B) }
     Box(Modifier.size(22.dp).clip(RoundedCornerShape(7.dp)).background(color), contentAlignment = Alignment.Center) {
-        Text(outcomeLetter(outcome), color = Palette.Ink, fontSize = 13.sp, fontWeight = FontWeight.ExtraBold)
+        Text(outcomeLetter(outcome), color = Palette.Ink, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
     }
 }
 
@@ -280,7 +280,7 @@ fun KickoffBanner(team: Team, match: Match, onDismiss: () -> Unit, modifier: Mod
         modifier
             .glass(ChipShape)
             .background(Color(0x3351CF66), ChipShape)
-            .padding(start = 14.dp, end = 26.dp, top = 10.dp, bottom = 10.dp),
+            .padding(start = 16.dp, end = 28.dp, top = 12.dp, bottom = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Crest(match.ours, 44.dp)

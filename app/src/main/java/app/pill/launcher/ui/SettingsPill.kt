@@ -98,7 +98,7 @@ fun QuickActions(
     var last by remember { mutableIntStateOf(2) }
     if (focused >= 0) last = focused
     val positions = remember { mutableStateMapOf<Int, Float>() }
-    val x by animateFloatAsState(positions[last] ?: 0f, spring(dampingRatio = 0.7f, stiffness = 500f), label = "highlightX")
+    val x by animateFloatAsState(positions[last] ?: 0f, spring(dampingRatio = 0.9f, stiffness = 500f), label = "highlightX")
     val shown by animateFloatAsState(if (focused >= 0) 1f else 0f, tween(160), label = "highlightAlpha")
     fun track(index: Int) = { active: Boolean -> if (active) focused = index else if (focused == index) focused = -1 }
     fun Modifier.at(index: Int) = onPlaced { positions[index] = it.positionInParent().x }
@@ -106,14 +106,14 @@ fun QuickActions(
     Box(
         modifier
             .glass(RoundedCornerShape(50))
-            .padding(5.dp),
+            .padding(4.dp),
     ) {
         Box(
             Modifier
                 .offset { IntOffset(x.roundToInt(), 0) }
                 .size(ButtonSize)
                 .graphicsLayer { alpha = if (positions.isEmpty()) 0f else shown }
-                .shadow(12.dp, CircleShape, ambientColor = Color.White, spotColor = Color.White)
+                .shadow(12.dp, CircleShape)
                 .background(Palette.Focus, CircleShape),
         )
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -173,7 +173,7 @@ private fun RoundButton(
     var focused by remember { mutableStateOf(false) }
     val active = focused || hovered
 
-    val scale by animateFloatAsState(if (active) 1.1f else 1f, spring(dampingRatio = 0.7f, stiffness = 500f), label = "pillScale")
+    val scale by animateFloatAsState(if (active) 1.1f else 1f, spring(dampingRatio = 0.9f, stiffness = 500f), label = "pillScale")
     // The white highlight behind the focused button is drawn by QuickActions, so it can slide
     val reportActive by rememberUpdatedState(onActive)
     LaunchedEffect(active) { reportActive(active) }

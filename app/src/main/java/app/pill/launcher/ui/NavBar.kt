@@ -334,9 +334,9 @@ fun Greeting(modifier: Modifier = Modifier) {
         if (network.link == Link.Offline) {
             Row(
                 Modifier
-                    .padding(start = 14.dp)
+                    .padding(start = 16.dp)
                     .glass(RoundedCornerShape(50))
-                    .padding(horizontal = 12.dp, vertical = 5.dp),
+                    .padding(horizontal = 12.dp, vertical = 4.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 WifiIcon(network, OfflineRed, 16.dp)
@@ -344,7 +344,7 @@ fun Greeting(modifier: Modifier = Modifier) {
                     tr("Offline"),
                     style = TextStyle(fontFamily = Flex, color = Palette.TextPrimary, fontSize = 15.sp, fontWeight = FontWeight(560)),
                     maxLines = 1,
-                    modifier = Modifier.padding(start = 7.dp),
+                    modifier = Modifier.padding(start = 8.dp),
                 )
             }
         }

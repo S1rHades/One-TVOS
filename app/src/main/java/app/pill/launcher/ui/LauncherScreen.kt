@@ -840,7 +840,7 @@ fun LauncherScreen(
                                 SafeModeCard(
                                     reason = safeMode,
                                     onTryNormally = onTryNormally,
-                                    modifier = Modifier.padding(start = Spacing.Tile, end = Spacing.Tile, top = 14.dp),
+                                    modifier = Modifier.padding(start = Spacing.Tile, end = Spacing.Tile, top = 16.dp),
                                 )
                             } else NotificationBar(
                                 notices = allNotices,
@@ -871,7 +871,7 @@ fun LauncherScreen(
                                     }
                                 },
                                 modifier = Modifier
-                                    .padding(start = Spacing.Tile, end = Spacing.Tile, top = 14.dp)
+                                    .padding(start = Spacing.Tile, end = Spacing.Tile, top = 16.dp)
                                     .dissolveStep({ 1f - idleFade }, step = 1, steps = 3)
                                     // Nothing on the idle screen but the widgets and the photo
                                     .then(if (idle) Modifier.clearAndSetSemantics { } else Modifier),
@@ -995,7 +995,7 @@ fun LauncherScreen(
                                     AllAppsHint(
                                         count = apps.size,
                                         modifier = Modifier
-                                            .padding(start = Spacing.Tile, bottom = 6.dp)
+                                            .padding(start = Spacing.Tile, bottom = 8.dp)
                                             .dissolveStep({ 1f - idleFade }, step = 2, steps = 3),
                                     )
                                 }
@@ -1019,7 +1019,7 @@ fun LauncherScreen(
                         SectionTitle(
                             tr("All apps"),
                             hint = apps?.let { if (it.size == 1) tr("1 app") else tr("%1\$s apps", it.size) },
-                            modifier = Modifier.padding(top = 10.dp, bottom = 6.dp),
+                            modifier = Modifier.padding(top = 12.dp, bottom = 8.dp),
                         )
                         if (!apps.isNullOrEmpty()) {
                             CategoryChips(
@@ -1040,7 +1040,7 @@ fun LauncherScreen(
                         // A new chip waves its apps in
                         CompositionLocalProvider(LocalReveal provides gridReveal) {
                             for ((r, row) in shownApps.chunked(columns).withIndex()) {
-                                Row(Modifier.fillMaxWidth().padding(start = 7.dp, end = 7.dp, bottom = 10.dp).bottomEdgeFade(scroll, pageEdge)) {
+                                Row(Modifier.fillMaxWidth().padding(start = 8.dp, end = 8.dp, bottom = 12.dp).bottomEdgeFade(scroll, pageEdge)) {
                                     for ((c, app) in row.withIndex()) {
                                         key(app.pkg) {
                                             AppCard(
@@ -1049,7 +1049,7 @@ fun LauncherScreen(
                                                 onOpen = { onOpen(app) },
                                                 onMenu = { held -> menu = MenuRequest(app, held, fromFavorites = false) },
                                                 // Equal cells across the row
-                                                modifier = Modifier.weight(1f).padding(horizontal = 5.dp).reveal(r + c),
+                                                modifier = Modifier.weight(1f).padding(horizontal = 4.dp).reveal(r + c),
                                             )
                                         }
                                     }
@@ -1222,7 +1222,7 @@ fun LauncherScreen(
                     okHeld = false,
                     header = {
                         FilesIcon(Palette.TextPrimary, 30.dp)
-                        Spacer(Modifier.width(14.dp))
+                        Spacer(Modifier.width(16.dp))
                         Text(tr("Delete %1\$s?", name), color = Palette.TextPrimary, fontSize = 20.sp, fontWeight = FontWeight.SemiBold, maxLines = 2, overflow = TextOverflow.Ellipsis)
                     },
                     // Keep it first, so the focus starts on the choice that loses nothing
@@ -1249,7 +1249,7 @@ fun LauncherScreen(
                                 okHeld = false,
                                 header = {
                                     FilesIcon(Palette.TextPrimary, 30.dp)
-                                    Spacer(Modifier.width(14.dp))
+                                    Spacer(Modifier.width(16.dp))
                                     Text(tr("%1\$s wants to connect", pending.name), color = Palette.TextPrimary, fontSize = 20.sp, fontWeight = FontWeight.SemiBold, maxLines = 2)
                                 },
                                 choices = listOf(

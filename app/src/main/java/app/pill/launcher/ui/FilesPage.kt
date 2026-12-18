@@ -148,7 +148,7 @@ fun FilesPage(
             PageCard(step = 1, modifier = Modifier.width(290.dp).fillMaxHeight()) {
                 ReceivePanel(state = state, keepReceiving = keepReceiving, onKeepReceiving = onKeepReceiving, keepFocus = keepFocus)
             }
-            Spacer(Modifier.width(18.dp))
+            Spacer(Modifier.width(20.dp))
             Box(Modifier.weight(1f).fillMaxHeight()) {
             Column(Modifier.fillMaxSize().reveal(2)) {
                 if (state.files.isEmpty()) {
@@ -158,9 +158,9 @@ fun FilesPage(
                         horizontalAlignment = Alignment.CenterHorizontally,
                     ) {
                         FilesIcon(Palette.TextSecondary, 40.dp)
-                        Spacer(Modifier.height(14.dp))
+                        Spacer(Modifier.height(16.dp))
                         Text(tr("Nothing on the TV yet"), color = Palette.TextPrimary, fontSize = 20.sp, fontWeight = FontWeight.SemiBold)
-                        Spacer(Modifier.height(6.dp))
+                        Spacer(Modifier.height(8.dp))
                         Text(
                             tr("Scan the code with your phone's camera, then choose Send to TV. Photos, videos, apps and documents all work."),
                             color = Palette.TextSecondary,
@@ -174,7 +174,7 @@ fun FilesPage(
                         selected = if (filter == null) 0 else kinds.indexOf(filter) + 1,
                         onSelect = { filter = if (it == 0) null else kinds[it - 1] },
                         firstFocus = chipFocus,
-                        modifier = Modifier.padding(start = 4.dp, top = 2.dp, bottom = 14.dp),
+                        modifier = Modifier.padding(start = 4.dp, top = 2.dp, bottom = 16.dp),
                     )
                     Column(
                         Modifier
@@ -182,10 +182,10 @@ fun FilesPage(
                             .verticalScroll(rememberScrollState())
                             .focusGroup()
                             .padding(4.dp),
-                        verticalArrangement = Arrangement.spacedBy(14.dp),
+                        verticalArrangement = Arrangement.spacedBy(16.dp),
                     ) {
                         for ((r, row) in shown.chunked(3).withIndex()) {
-                            Row(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+                            Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
                                 for ((c, f) in row.withIndex()) {
                                     key(f.name) {
                                         FileCard(
@@ -221,7 +221,7 @@ fun FilesPage(
             okHeld = held,
             header = {
                 FileGlyph(f.kind, f.name, Modifier.size(44.dp))
-                Spacer(Modifier.width(14.dp))
+                Spacer(Modifier.width(16.dp))
                 Text(f.name, color = Palette.TextPrimary, fontSize = 20.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
             },
             choices = buildList {
@@ -314,21 +314,21 @@ private fun ColumnScope.ReceivePanel(state: app.pill.launcher.ShareState, keepRe
     }
     Spacer(Modifier.height(12.dp))
     for (t in state.transfers.take(2)) {
-        Column(Modifier.fillMaxWidth().padding(bottom = 8.dp).background(Color(0x14FFFFFF), RoundedCornerShape(14.dp)).padding(horizontal = 12.dp, vertical = 9.dp)) {
+        Column(Modifier.fillMaxWidth().padding(bottom = 8.dp).background(Color(0x14FFFFFF), RoundedCornerShape(14.dp)).padding(horizontal = 12.dp, vertical = 8.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(t.name, color = Palette.TextPrimary, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
                 Text("${(100 * t.read / t.total.coerceAtLeast(1)).toInt()}%", color = Palette.TextSecondary, fontSize = 13.sp)
             }
-            Spacer(Modifier.height(6.dp))
+            Spacer(Modifier.height(8.dp))
             ProgressLine(t.read.toFloat() / t.total.coerceAtLeast(1), Modifier.fillMaxWidth())
-            Spacer(Modifier.height(5.dp))
+            Spacer(Modifier.height(4.dp))
             Text(tr("%1\$s of %2\$s · from %3\$s", fileSize(t.read), fileSize(t.total), t.from), color = Palette.TextTertiary, fontSize = 12.sp, maxLines = 1)
         }
     }
     Spacer(Modifier.weight(1f))
     if (state.totalBytes > 0) {
         Text(tr("%1\$s free on the TV", fileSize(state.freeBytes)), color = Palette.TextTertiary, fontSize = 12.sp)
-        Spacer(Modifier.height(5.dp))
+        Spacer(Modifier.height(4.dp))
         ProgressLine(1f - state.freeBytes.toFloat() / state.totalBytes, Modifier.fillMaxWidth())
         Spacer(Modifier.height(12.dp))
     }
@@ -369,7 +369,7 @@ private fun FileCard(file: SharedFile, image: File?, onOpen: () -> Unit, onMenu:
                     FileGlyph(file.kind, file.name, Modifier.size(40.dp))
                 }
             }
-            Column(Modifier.padding(horizontal = 12.dp, vertical = 7.dp)) {
+            Column(Modifier.padding(horizontal = 12.dp, vertical = 8.dp)) {
                 Text(file.name, color = Palette.TextPrimary, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 Text(
                     listOfNotNull(fileSize(file.size), fileDay(file.modified)).joinToString(" · "),
@@ -418,7 +418,7 @@ private fun FileGlyph(kind: FileKind, name: String, modifier: Modifier) {
             }
         } else {
             val ext = name.substringAfterLast('.', "").uppercase().take(4).ifEmpty { "FILE" }
-            Text(ext, color = color, fontSize = 12.sp, fontWeight = FontWeight.Bold, maxLines = 1)
+            Text(ext, color = color, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
         }
     }
 }
@@ -429,7 +429,7 @@ fun QrCode(text: String, modifier: Modifier = Modifier) {
     val matrix = remember(text) {
         runCatching { QRCodeWriter().encode(text, BarcodeFormat.QR_CODE, 0, 0, mapOf(EncodeHintType.MARGIN to 0)) }.getOrNull()
     }
-    Box(modifier.background(Color.White, RoundedCornerShape(14.dp)).padding(10.dp)) {
+    Box(modifier.background(Color.White, RoundedCornerShape(14.dp)).padding(12.dp)) {
         if (matrix != null) {
             Canvas(Modifier.fillMaxSize()) {
                 val cell = size.minDimension / matrix.width
@@ -454,7 +454,7 @@ private fun SendToPhone(file: SharedFile, link: String?, onDismiss: () -> Unit) 
     Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) {
         Box(Modifier.fillMaxSize().background(Palette.Scrim), contentAlignment = Alignment.Center) {
             Column(
-                Modifier.width(360.dp).shadow(32.dp, RoundedCornerShape(26.dp)).glass(RoundedCornerShape(26.dp)).padding(26.dp),
+                Modifier.width(360.dp).shadow(32.dp, RoundedCornerShape(26.dp)).glass(RoundedCornerShape(26.dp)).padding(28.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
                 if (link != null) {
@@ -466,7 +466,7 @@ private fun SendToPhone(file: SharedFile, link: String?, onDismiss: () -> Unit) 
                 } else {
                     Text(tr("Sharing isn't running. Connect the TV to your home network first."), color = Palette.TextPrimary, fontSize = 16.sp, textAlign = TextAlign.Center)
                 }
-                Spacer(Modifier.height(18.dp))
+                Spacer(Modifier.height(20.dp))
                 PageButton(tr("Done"), onClick = onDismiss, modifier = Modifier.focusRequester(close))
             }
         }
@@ -515,7 +515,7 @@ private fun PhotoViewer(photos: List<SharedFile>, start: Int, fileFor: (SharedFi
                         tr("%1\$s of %2\$s", at + 1, photos.size),
                         color = Palette.TextSecondary,
                         fontSize = 14.sp,
-                        modifier = Modifier.background(Color(0x99000000), RoundedCornerShape(50)).padding(horizontal = 12.dp, vertical = 5.dp),
+                        modifier = Modifier.background(Color(0x99000000), RoundedCornerShape(50)).padding(horizontal = 12.dp, vertical = 4.dp),
                     )
                 }
             }

@@ -218,7 +218,7 @@ fun NotificationBar(
                 .glass(BarShape, tint = if (open) Color(0xE6121826) else GlassTint),
         ) {
             Row(
-                Modifier.fillMaxWidth().height(BarHeight).padding(horizontal = 5.dp),
+                Modifier.fillMaxWidth().height(BarHeight).padding(horizontal = 4.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Box(Modifier.weight(1f).fillMaxHeight(), contentAlignment = Alignment.CenterStart) {
@@ -242,7 +242,7 @@ fun NotificationBar(
                 }
                 if (open && notices.isNotEmpty()) {
                     SmallPill(tr("Clear all"), onClick = onClearAll)
-                    Spacer(Modifier.width(10.dp))
+                    Spacer(Modifier.width(12.dp))
                 }
                 Box(Modifier.padding(horizontal = 8.dp).size(width = 1.dp, height = 22.dp).background(Color(0x40FFFFFF)))
                 BarButton(
@@ -279,7 +279,7 @@ fun NotificationBar(
                         .fillMaxWidth()
                         .heightIn(max = ListMax)
                         .verticalScroll(rememberScrollState())
-                        .padding(start = 6.dp, end = 6.dp, bottom = 8.dp),
+                        .padding(start = 8.dp, end = 8.dp, bottom = 8.dp),
                     verticalArrangement = Arrangement.spacedBy(2.dp),
                 ) {
                     if (notices.isEmpty()) {
@@ -287,19 +287,18 @@ fun NotificationBar(
                             tr("Nothing new. Updates, goals, files from your phone and other apps' notifications show here."),
                             color = Palette.TextSecondary,
                             fontSize = 15.sp,
-                            modifier = Modifier.padding(horizontal = 16.dp, vertical = 14.dp),
+                            modifier = Modifier.padding(horizontal = 16.dp, vertical = 16.dp),
                         )
                     }
                     for ((source, group) in groups) {
                         key("group:$source") {
                         Text(
-                            source.uppercase(),
+                            source,
                             color = Palette.TextTertiary,
-                            fontSize = 12.sp,
-                            fontWeight = FontWeight.SemiBold,
-                            letterSpacing = tracking(1.3f),
+                            fontSize = 14.sp,
+                            fontWeight = FontWeight.Medium,
                             maxLines = 1,
-                            modifier = Modifier.padding(start = 14.dp, top = 8.dp, bottom = 2.dp),
+                            modifier = Modifier.padding(start = 16.dp, top = 8.dp, bottom = 2.dp),
                         )
                         Column(
                             Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(Color(0x0FFFFFFF)),
@@ -374,7 +373,7 @@ private fun TopNotice(notice: Notice, more: Int, apps: List<AppEntry>, now: Inst
             .background(bg)
             .focusRequester(focus)
             .then(input.modifier)
-            .padding(start = 6.dp, end = 12.dp),
+            .padding(start = 8.dp, end = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         NoticeIcon(notice, apps, active, 30.dp)
@@ -401,7 +400,7 @@ private fun TopNotice(notice: Notice, more: Int, apps: List<AppEntry>, now: Inst
                 color = fg,
                 fontSize = 13.sp,
                 fontWeight = FontWeight.SemiBold,
-                modifier = Modifier.background(if (active) Color(0x1A0B0F1A) else Color(0x29FFFFFF), RoundedCornerShape(50)).padding(horizontal = 9.dp, vertical = 3.dp),
+                modifier = Modifier.background(if (active) Color(0x1A0B0F1A) else Color(0x29FFFFFF), RoundedCornerShape(50)).padding(horizontal = 8.dp, vertical = 4.dp),
             )
         }
     }
@@ -465,7 +464,7 @@ private fun NoticeRow(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             NoticeIcon(notice, apps, active, 36.dp)
-            Spacer(Modifier.width(14.dp))
+            Spacer(Modifier.width(16.dp))
             Column(Modifier.weight(1f)) {
                 Text(noticeTitle(notice, apps), color = fg, fontSize = 17.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 val text = noticeText(notice, apps)
@@ -479,7 +478,7 @@ private fun NoticeRow(
         if (notice.kind == NoticeKind.Update) {
             when (update.phase) {
                 UpdatePhase.Available, UpdatePhase.Failed -> {
-                    Spacer(Modifier.width(10.dp))
+                    Spacer(Modifier.width(12.dp))
                     PillButton(if (update.phase == UpdatePhase.Failed) tr("Try again") else tr("Update"), primary = true, onClick = onOpen)
                     Spacer(Modifier.width(8.dp))
                     PillButton(tr("Later"), primary = false, onClick = onLater)
@@ -492,7 +491,7 @@ private fun NoticeRow(
                 }
                 else -> Unit
             }
-            Spacer(Modifier.width(6.dp))
+            Spacer(Modifier.width(8.dp))
         }
     }
 }
@@ -534,7 +533,7 @@ private fun NoticeIcon(n: Notice, apps: List<AppEntry>, active: Boolean, size: D
             )
             NoticeKind.File -> FilesIcon(tint, glyph)
             NoticeKind.Prayer -> CrescentIcon(if (active) Color.White else PrayerGreen, glyph)
-            NoticeKind.App -> Text(n.title.take(1).uppercase(), color = tint, fontSize = 15.sp, fontWeight = FontWeight.Bold)
+            NoticeKind.App -> Text(n.title.take(1).uppercase(), color = tint, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
         }
     }
 }
@@ -577,7 +576,7 @@ private fun SmallPill(label: String, onClick: () -> Unit) {
             .background(bg)
             .onFocusChanged { focused = it.isFocused }
             .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null, onClick = onClick)
-            .padding(horizontal = 14.dp),
+            .padding(horizontal = 16.dp),
         contentAlignment = Alignment.Center,
     ) {
         Text(label, color = fg, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)

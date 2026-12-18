@@ -136,7 +136,7 @@ private fun MonthGrid(today: LocalDate, locale: Locale) {
         Text(
             today.format(DateTimeFormatter.ofPattern("LLLL y", locale)),
             color = Palette.TextPrimary, fontSize = 16.sp, fontWeight = FontWeight.SemiBold, maxLines = 1,
-            modifier = Modifier.padding(bottom = 6.dp),
+            modifier = Modifier.padding(bottom = 8.dp),
         )
         Row {
             for (i in 0 until 7) {

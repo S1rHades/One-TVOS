@@ -323,7 +323,7 @@ internal fun WidgetCard(
             .glass(WidgetCardShape)
             .background(Brush.linearGradient(listOf(washColor.copy(alpha = (washAlpha + flash + 0.08f * lift).coerceAtMost(1f)), Color.Transparent), start = Offset.Zero, end = Offset(520f, 360f)))
             .border((1.5f + 1f * focusLift).dp, Color.White.copy(alpha = 0.32f * lift + 0.6f * focusLift), WidgetCardShape)
-            .padding(horizontal = 20.dp, vertical = 14.dp),
+            .padding(horizontal = 20.dp, vertical = 16.dp),
         content = content,
     )
 }
@@ -331,10 +331,10 @@ internal fun WidgetCard(
 @Composable
 internal fun CardLabel(text: String, modifier: Modifier = Modifier, color: Color = Palette.TextTertiary, shorter: List<String> = emptyList()) {
     FitText(
-        text.uppercase(),
-        shorter = shorter.map { it.uppercase() },
+        text,
+        shorter = shorter,
         modifier = modifier.padding(end = LocalLabelEndRoom.current),
-        style = TextStyle(fontFamily = Flex, color = color, fontSize = 12.sp, fontWeight = FontWeight(650), letterSpacing = tracking(1.3f)),
+        style = TextStyle(fontFamily = Flex, color = color, fontSize = 14.sp, fontWeight = FontWeight(560)),
         maxLines = 1,
     )
 }
@@ -406,7 +406,7 @@ private fun WeatherCard(weather: Weather?, error: String?, mode: WeatherMode, co
         if (weather == null) {
             Column(Modifier.align(Alignment.Center)) {
                 CardLabel(tr("Weather"))
-                Spacer(Modifier.height(6.dp))
+                Spacer(Modifier.height(8.dp))
                 FitText(
                     if (error != null) tr("Can't reach the weather service") else tr("Finding your area…"),
                     style = lineStyle(16.sp),
@@ -441,12 +441,12 @@ private fun HeadlinesCard(picked: List<PickedHeadline>, status: String?, compact
         if (item == null) {
             Column(Modifier.align(Alignment.CenterStart)) {
                 CardLabel(tr("Headlines"))
-                Spacer(Modifier.height(6.dp))
+                Spacer(Modifier.height(8.dp))
                 FitText(status ?: tr("Loading headlines…"), style = lineStyle(15.sp), maxLines = 2, shorter = listOf(if (status == null) tr("Loading…") else tr("No headlines")))
             }
         } else {
             Crossfade(item, animationSpec = tween(500), label = "headline", modifier = Modifier.align(Alignment.CenterStart)) { shown ->
-                Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     val topic = shown.topic?.let { if (compact && it == NewsTopic.World) tr("World") else it.title } ?: tr("Top stories")
                     CardLabel("$topic · ${shown.headline.source.title}", color = Color(0xFFFFC9C9), shorter = listOf(topic))
                     FitText(

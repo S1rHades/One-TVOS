@@ -214,11 +214,11 @@ internal fun SectionTitle(text: String, hint: String? = null, modifier: Modifier
             ),
         )
         if (hint != null) {
-            Spacer(Modifier.width(14.dp))
+            Spacer(Modifier.width(16.dp))
             Text(
                 hint,
                 style = TextStyle(fontFamily = Flex, color = Palette.TextTertiary, fontSize = 15.sp, shadow = TextShadow),
-                modifier = Modifier.padding(bottom = 3.dp),
+                modifier = Modifier.padding(bottom = 4.dp),
             )
         }
     }
@@ -233,7 +233,7 @@ internal fun EmptyFavorites(loading: Boolean) {
             .clip(shape)
             .background(Color(0x14FFFFFF))
             .border(1.dp, Palette.Hairline, shape)
-            .padding(horizontal = 28.dp, vertical = 22.dp),
+            .padding(horizontal = 28.dp, vertical = 24.dp),
     ) {
         Text(
             if (loading) tr("Loading apps…") else tr("Go down to All apps and hold OK on an app to pin it here"),
@@ -249,7 +249,7 @@ internal fun ToastChip(message: String) {
         Modifier
             .shadow(24.dp, shape)
             .glass(shape)
-            .padding(horizontal = 24.dp, vertical = 13.dp),
+            .padding(horizontal = 24.dp, vertical = 12.dp),
     ) {
         Text(message, color = Palette.TextPrimary, fontSize = 17.sp, fontWeight = FontWeight(560))
     }
@@ -297,7 +297,7 @@ internal fun SafeModeCard(reason: String, onTryNormally: () -> Unit, modifier: M
         modifier
             .fillMaxWidth()
             .glass(RoundedCornerShape(22.dp))
-            .padding(start = 18.dp, end = 8.dp, top = 8.dp, bottom = 8.dp),
+            .padding(start = 20.dp, end = 8.dp, top = 8.dp, bottom = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Column(Modifier.weight(1f)) {

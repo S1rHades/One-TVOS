@@ -97,7 +97,7 @@ fun HeadlinePage(picked: List<PickedHeadline>, start: Int, onDismiss: () -> Unit
                 ) { i ->
                     val item = picked[i]
                     val h = item.headline
-                    Column(Modifier.fillMaxSize().padding(horizontal = 6.dp, vertical = 4.dp)) {
+                    Column(Modifier.fillMaxSize().padding(horizontal = 8.dp, vertical = 4.dp)) {
                         PageLabel(
                             listOfNotNull(item.topic?.title ?: tr("Top stories"), h.source.title, h.published?.let { ageText(it) }).joinToString(" · "),
                             color = StoryRed,
@@ -105,7 +105,7 @@ fun HeadlinePage(picked: List<PickedHeadline>, start: Int, onDismiss: () -> Unit
                         Spacer(Modifier.height(12.dp))
                         Text(h.title, color = Palette.TextPrimary, fontSize = 27.sp, fontWeight = FontWeight(650), lineHeight = 33.sp, maxLines = 4, overflow = TextOverflow.Ellipsis)
                         if (h.summary.isNotBlank()) {
-                            Spacer(Modifier.height(14.dp))
+                            Spacer(Modifier.height(16.dp))
                             Text(h.summary, color = Palette.TextSecondary, fontSize = 18.sp, lineHeight = 26.sp, maxLines = 6, overflow = TextOverflow.Ellipsis)
                         }
                         Spacer(Modifier.weight(1f))
@@ -130,12 +130,12 @@ private fun HeadlineRow(item: PickedHeadline, selected: Boolean, onFocus: () -> 
             .background(bg, RowShape)
             .onFocusChanged { if (it.isFocused) onFocus() }
             .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) { onFocus() }
-            .padding(horizontal = 12.dp, vertical = 9.dp),
+            .padding(horizontal = 12.dp, vertical = 8.dp),
         contentAlignment = Alignment.CenterStart,
     ) {
         Column {
             Text(h.title, color = fg, fontSize = 14.sp, fontWeight = FontWeight(600), lineHeight = 18.sp, maxLines = 2, overflow = TextOverflow.Ellipsis)
-            Spacer(Modifier.height(3.dp))
+            Spacer(Modifier.height(4.dp))
             Text(
                 listOfNotNull(h.source.title, h.published?.let { ageText(it) }).joinToString(" · "),
                 color = fg.copy(alpha = 0.7f), fontSize = 12.sp, maxLines = 1,

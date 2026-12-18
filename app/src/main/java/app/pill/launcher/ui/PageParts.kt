@@ -34,13 +34,13 @@ val PageBodyHeight = 372.dp
 /** A page's name, large, with a quiet line after it: where the data is from, how to leave. */
 @Composable
 fun PageTitle(title: String, detail: String, modifier: Modifier = Modifier) {
-    Row(modifier.fillMaxWidth().padding(start = 4.dp, bottom = 14.dp), verticalAlignment = Alignment.Bottom) {
+    Row(modifier.fillMaxWidth().padding(start = 4.dp, bottom = 16.dp), verticalAlignment = Alignment.Bottom) {
         Text(
             title,
             style = TextStyle(fontFamily = Flex, color = Palette.TextPrimary, fontSize = 30.sp, fontWeight = FontWeight(500), shadow = TextShadow),
             maxLines = 1,
         )
-        Spacer(Modifier.width(14.dp))
+        Spacer(Modifier.width(16.dp))
         Text(
             detail,
             style = TextStyle(fontFamily = Flex, color = Palette.TextSecondary, fontSize = 15.sp, shadow = TextShadow),
@@ -58,7 +58,7 @@ fun PageCard(step: Int, modifier: Modifier = Modifier, content: @Composable Colu
         modifier
             .reveal(step)
             .glass(PageCardShape)
-            .padding(horizontal = 18.dp, vertical = 14.dp),
+            .padding(horizontal = 20.dp, vertical = 16.dp),
         content = content,
     )
 }

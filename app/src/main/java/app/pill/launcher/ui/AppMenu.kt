@@ -89,7 +89,7 @@ fun AppMenu(
         okHeld = okHeld,
         header = {
             Image(app.icon, contentDescription = null, modifier = Modifier.size(44.dp).clip(Squircle))
-            Spacer(Modifier.width(14.dp))
+            Spacer(Modifier.width(16.dp))
             Text(app.label, color = Palette.TextPrimary, fontSize = 22.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
         },
         choices = buildList {
@@ -162,10 +162,10 @@ fun MenuCard(
                         .width(360.dp)
                         .shadow(32.dp, CardShape)
                         .glass(CardShape)
-                        .padding(14.dp),
+                        .padding(16.dp),
                     verticalArrangement = Arrangement.spacedBy(2.dp),
                 ) {
-                    Row(Modifier.padding(start = 10.dp, top = 6.dp, bottom = 12.dp), verticalAlignment = Alignment.CenterVertically, content = header)
+                    Row(Modifier.padding(start = 12.dp, top = 8.dp, bottom = 12.dp), verticalAlignment = Alignment.CenterVertically, content = header)
                     for ((i, choice) in choices.withIndex()) {
                         MenuItem(
                             choice.title,
@@ -208,7 +208,7 @@ private fun MenuItem(
             .background(bg)
             .onFocusChanged { focused = it.isFocused }
             .clickable(interactionSource = interaction, indication = null, onClick = onClick)
-            .padding(horizontal = 18.dp, vertical = 12.dp),
+            .padding(horizontal = 20.dp, vertical = 12.dp),
     ) {
         Text(title, color = text, fontSize = 19.sp, fontWeight = FontWeight.Medium)
         if (hint != null) {

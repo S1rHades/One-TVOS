@@ -124,14 +124,14 @@ fun ChipRow(
                     scaleX = sc
                     scaleY = sc
                 }
-                .shadow((8 + 14 * pillLift).dp, ChipShape, ambientColor = Color.White, spotColor = Color.White)
+                .shadow((8 + 14 * pillLift).dp, ChipShape)
                 .background(Palette.Focus, ChipShape),
         )
         Row(
             Modifier
                 .focusProperties { enter = { chipFocus.getOrNull(index) ?: FocusRequester.Default } }
                 .focusGroup(),
-            horizontalArrangement = Arrangement.spacedBy(10.dp),
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             for ((i, label) in labels.withIndex()) {
                 val on = i == index
@@ -173,7 +173,7 @@ fun ChipRow(
                         .then(if (i == index) Modifier.focusRequester(firstFocus) else Modifier)
                         .onFocusChanged { if (it.isFocused) focusedChip = i else if (focusedChip == i) focusedChip = -1 }
                         .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) { onSelect(i) }
-                        .padding(horizontal = 18.dp),
+                        .padding(horizontal = 20.dp),
                     contentAlignment = Alignment.Center,
                 ) {
                     Text(label, color = fg, fontSize = 16.sp, fontWeight = FontWeight(560), maxLines = 1)
@@ -220,8 +220,6 @@ fun AppCard(
                 .graphicsLayer {
                     shadowElevation = lift.toPx()
                     shape = CardShape
-                    ambientShadowColor = accent
-                    spotShadowColor = accent
                 }
                 .glass(CardShape)
                 .background(

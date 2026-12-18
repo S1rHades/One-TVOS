@@ -160,7 +160,7 @@ fun InternetPage(onOpenNetworkSettings: () -> Unit, onDismiss: () -> Unit) {
                 PageLabel(if (phase == SpeedPhase.Upload) tr("Upload") else tr("Download"))
                 Box(Modifier.fillMaxWidth().height(200.dp).padding(top = 12.dp), contentAlignment = Alignment.Center) {
                     Dial(if (phase == SpeedPhase.Upload) up else down, Modifier.size(width = 280.dp, height = 180.dp))
-                    Column(Modifier.padding(top = 50.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                    Column(Modifier.padding(top = 52.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                         Text(
                             String.format(Locale.ROOT, "%.1f", if (phase == SpeedPhase.Upload) up else down),
                             style = TextStyle(fontFamily = FlexDisplay, color = Palette.TextPrimary, fontSize = 60.sp, fontWeight = FontWeight(260)),
@@ -186,7 +186,7 @@ fun InternetPage(onOpenNetworkSettings: () -> Unit, onDismiss: () -> Unit) {
                 Box(Modifier.fillMaxWidth().height(40.dp), contentAlignment = Alignment.Center) {
                     androidx.compose.animation.AnimatedVisibility(
                         visible = verdict != null && !running,
-                        enter = scaleIn(spring(dampingRatio = 0.55f, stiffness = Spring.StiffnessMediumLow), initialScale = 0.7f) + fadeIn(tween(Motion.Quick)),
+                        enter = scaleIn(tween(Motion.Quick), initialScale = 0.92f) + fadeIn(tween(Motion.Quick)),
                         exit = fadeOut(tween(Motion.Quick)),
                     ) {
                         Row(
@@ -194,7 +194,7 @@ fun InternetPage(onOpenNetworkSettings: () -> Unit, onDismiss: () -> Unit) {
                                 .clip(RoundedCornerShape(50))
                                 .background(GoodGreen.copy(alpha = 0.18f))
                                 .border(1.dp, GoodGreen.copy(alpha = 0.45f), RoundedCornerShape(50))
-                                .padding(horizontal = 14.dp, vertical = 6.dp),
+                                .padding(horizontal = 16.dp, vertical = 8.dp),
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
                             Box(Modifier.size(8.dp).background(GoodGreen, CircleShape))
@@ -277,7 +277,7 @@ private fun SpeedGraph(samples: List<Double>, modifier: Modifier) {
 
 @Composable
 private fun ResultRow(label: String, value: String, unit: String) {
-    Row(Modifier.fillMaxWidth().padding(top = 10.dp), verticalAlignment = Alignment.Bottom) {
+    Row(Modifier.fillMaxWidth().padding(top = 12.dp), verticalAlignment = Alignment.Bottom) {
         Text(label, color = Palette.TextSecondary, fontSize = 16.sp, modifier = Modifier.weight(1f))
         Text(value, color = Palette.TextPrimary, fontSize = 26.sp, fontWeight = FontWeight(400), maxLines = 1)
         Spacer(Modifier.width(4.dp))
@@ -328,7 +328,7 @@ fun PageButton(
             .border(1.dp, if (focused) Color.Transparent else Color(0x33FFFFFF), RoundedCornerShape(50))
             .onFocusChanged { focused = it.isFocused }
             .clickable(enabled = enabled, interactionSource = remember { MutableInteractionSource() }, indication = null, onClick = onClick)
-            .padding(horizontal = 18.dp),
+            .padding(horizontal = 20.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.Center,
     ) {
