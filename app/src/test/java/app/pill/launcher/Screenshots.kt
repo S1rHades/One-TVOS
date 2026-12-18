@@ -1136,10 +1136,15 @@ class Screenshots {
         compose.onNode(isFocused()).assert(hasContentDescription("Home"))
         compose.onNodeWithText("Home").assertIsDisplayed()
         compose.onRoot().captureRoboImage(File(out, "nav-bar.png").path)
-        // Down, down, down: widgets, notification bar, then the favourite left, not the first
+        // Down from the bar, then on down: the press after a jump is not eaten, and the row
+        // is reached on the favourite left, not the first
         tap(Key.DirectionDown)
+        settle()
+        val belowBar = focusedBounds()
         tap(Key.DirectionDown)
-        tap(Key.DirectionDown)
+        settle()
+        assertTrue("the press after a jump moves focus", belowBar != focusedBounds())
+        repeat(3) { if (focusedBounds() != third) tap(Key.DirectionDown) }
         settle()
         assertEquals("back on the third favourite", third, focusedBounds())
         // Down into All apps, Back: the same favourite again

@@ -187,8 +187,8 @@ fun NavBar(
     // page then takes it. Until the page has, the bar can't take focus, so the white disc
     // doesn't dart to Home and back as a page opens.
     var ready by remember { mutableStateOf(!waitForPage) }
-    // The name shown while the bar has focus, kept while it fades out
-    var lastName by remember { mutableStateOf("") }
+    // The name shown while the bar has focus, kept (not as state) while it fades out
+    val lastName = remember { arrayOf("") }
     LaunchedEffect(Unit) {
         if (ready) return@LaunchedEffect
         delay(ReadyMs)
@@ -209,8 +209,8 @@ fun NavBar(
             enter = androidx.compose.animation.fadeIn(tween(Motion.Quick)) + androidx.compose.animation.expandHorizontally(tween(Motion.Quick), expandFrom = Alignment.End),
             exit = androidx.compose.animation.fadeOut(tween(Motion.Quick)) + androidx.compose.animation.shrinkHorizontally(tween(Motion.Quick), shrinkTowards = Alignment.End),
         ) {
-            val name = NavItem.entries.getOrNull(focused)?.label ?: lastName
-            if (focused >= 0) lastName = name
+            val name = NavItem.entries.getOrNull(focused)?.label ?: lastName[0]
+            lastName[0] = name
             Text(
                 name,
                 style = TextStyle(fontFamily = Flex, color = Palette.TextPrimary, fontSize = 18.sp, fontWeight = FontWeight(560), shadow = TextShadow),

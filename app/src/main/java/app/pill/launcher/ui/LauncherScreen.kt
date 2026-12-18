@@ -141,8 +141,9 @@ internal const val PAGE_EDGE = 0.14f
 internal const val HoldRepeats = 2
 
 /**
- * Under the favourites: "All apps · 18 apps", with a down arrow, saying that the rest of
- * the apps wait one press down (or a held Down). Not focusable; it is only a sign.
+ * Under the favourites: a down chevron, "All apps, 18" and "Hold Down to jump there",
+ * saying that the rest of the apps wait one press down (or a held Down). Not focusable;
+ * it is only a sign.
  */
 @Composable
 internal fun AllAppsHint(count: Int, modifier: Modifier = Modifier) {
@@ -158,7 +159,7 @@ internal fun AllAppsHint(count: Int, modifier: Modifier = Modifier) {
             drawPath(path, Palette.TextSecondary, style = androidx.compose.ui.graphics.drawscope.Stroke(width = w * 0.14f, cap = androidx.compose.ui.graphics.StrokeCap.Round, join = androidx.compose.ui.graphics.StrokeJoin.Round))
         }
         Text(
-            tr("All apps") + "  ·  " + (if (count == 1) tr("1 app") else tr("%1\$s apps", count)) + "  ·  " + tr("hold ▼ to jump"),
+            tr("All apps, %1\$s", count) + "   " + tr("Hold Down to jump there"),
             style = TextStyle(fontFamily = Flex, color = Palette.TextSecondary, fontSize = 15.sp, fontWeight = FontWeight(500), shadow = TextShadow),
             maxLines = 1,
             modifier = Modifier.padding(start = 8.dp),
@@ -463,8 +464,10 @@ fun LauncherScreen(
     val scrolled by remember { derivedStateOf { scroll.value > 0 } }
     // Back from All apps: up to the favourite you left
     BackHandler(enabled = scrolled && !panelOpen) { scope.launch { focusFirstPage(remembered = true) } }
-    // Holding Up jumps to the bar and holding Down to All apps; a tap still moves one row
-    var holdJumped by remember { mutableStateOf(false) }
+    // Holding Up jumps to the bar and holding Down to All apps; a tap still moves one row.
+    // The held key's press (its down time) that jumped: its later repeats are eaten. Kept by
+    // press, not as a flag, because a jump to the bar sends the release to the bar
+    var jumpedPress by remember { mutableLongStateOf(-1L) }
 
     // A followed team about to kick off: a banner that Back hides (checked every 15 seconds)
     val bannerNow by produceState(Instant.now(), football) {
@@ -741,24 +744,17 @@ fun LauncherScreen(
                             .onPreviewKeyEvent { e ->
                                 if (e.key != Key.DirectionUp && e.key != Key.DirectionDown) return@onPreviewKeyEvent false
                                 if (noticesOpen || moving != null) return@onPreviewKeyEvent false
-                                if (e.type == KeyEventType.KeyUp) {
-                                    val was = holdJumped
-                                    holdJumped = false
-                                    return@onPreviewKeyEvent was
+                                val press = e.nativeKeyEvent.downTime
+                                if (press == jumpedPress) return@onPreviewKeyEvent true
+                                if (e.type != KeyEventType.KeyDown || e.nativeKeyEvent.repeatCount < HoldRepeats) return@onPreviewKeyEvent false
+                                val target = when {
+                                    e.key == Key.DirectionUp -> barFocus
+                                    !scrolled -> chipFocus
+                                    else -> return@onPreviewKeyEvent false
                                 }
-                                if (holdJumped) return@onPreviewKeyEvent true
-                                if (e.nativeKeyEvent.repeatCount < HoldRepeats) return@onPreviewKeyEvent false
-                                when {
-                                    e.key == Key.DirectionUp -> {
-                                        holdJumped = runCatching { barFocus.requestFocus() }.isSuccess
-                                        holdJumped
-                                    }
-                                    !scrolled -> {
-                                        holdJumped = runCatching { chipFocus.requestFocus() }.isSuccess
-                                        holdJumped
-                                    }
-                                    else -> false
-                                }
+                                val jumped = runCatching { target.requestFocus() }.isSuccess
+                                if (jumped) jumpedPress = press
+                                jumped
                             }
                             .verticalScroll(scroll)
                             .padding(start = Spacing.ScreenH, end = Spacing.ScreenH, top = Spacing.ScreenV, bottom = 48.dp),

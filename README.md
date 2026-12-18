@@ -60,13 +60,13 @@ The bar at the top right holds **Home** and **Search**, then a divider, **Wi-Fi*
 
 **Holding** a direction jumps: hold **Up** anywhere on the home screen or in All apps to go straight to the bar, and hold **Down** on the first page to go straight to All apps. A tap still moves one row. Coming back to the favourites, from the bar, the notification bar, All apps or with **Back**, focus lands on the favourite you left, not the first one.
 
-<p align="center"><img src="docs/screenshots/nav-bar.png" width="70%" alt="The home screen with the bar focused after holding Up: Home in white, the word Home beside the bar, an Offline note beside Good afternoon, and All apps, 18 apps, hold down to jump under the favourites"><br><sub><b>A held Up</b>: straight to the bar, which says where its items lead.</sub></p>
+<p align="center"><img src="docs/screenshots/nav-bar.png" width="70%" alt="The home screen with the bar focused after holding Up: Home in white, the word Home beside the bar, an Offline note beside Good afternoon, and All apps, 18, Hold Down to jump there under the favourites"><br><sub><b>A held Up</b>: straight to the bar, which says where its items lead.</sub></p>
 
 Every page opens the same way. The photo behind blurs and dims, the page dissolves in from frosted glass, and its parts come into focus one after another in reading order. Back reverses it. The blur needs Android 12 or later; older TVs get the same timing as a plain fade.
 
 ### All apps
 
-Press **Down** from Favorites for every app as a card in its own colour; a line under the favourites (**All apps · 18 apps · hold ▼ to jump**) says it is there. A focused card gets the same thick white ring as a focused favourite. Chips above the grid show only the video, music or game apps: move to a chip and press **OK**. The kind comes from what each app says about itself, then from its name.
+Press **Down** from Favorites for every app as a card in its own colour; a line under the favourites (**All apps, 18 · Hold Down to jump there**) says it is there. A focused card gets the same thick white ring as a focused favourite. Chips above the grid show only the video, music or game apps: move to a chip and press **OK**. The kind comes from what each app says about itself, then from its name.
 
 <table>
   <tr>
