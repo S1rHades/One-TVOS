@@ -67,7 +67,7 @@ private val RingWidth = 2.5.dp
 fun tileWidth(iconSize: Dp): Dp = iconSize + Spacing.Tile * 2
 
 /** Spring shared by every focusable tile: a small, physical overshoot. */
-val FocusSpring = spring<Float>(dampingRatio = 0.6f, stiffness = 400f)
+val FocusSpring = spring<Float>(dampingRatio = 0.9f, stiffness = 400f)
 
 /**
  * Starts and ends gently (ease in-out), for the slow moves between the idle screen and
@@ -77,8 +77,8 @@ val WakeEasing = CubicBezierEasing(0.6f, 0f, 0.3f, 1f)
 
 /**
  * App icon, shown edge to edge in a squircle. OK opens the app; holding OK (or Menu) opens
- * its menu. On focus (or pointer hover) the tile springs to 1.12x, glows in the app's
- * own colour, gains a crisp white outline and a bold label, and draws above its neighbours.
+ * its menu. On focus (or pointer hover) the tile eases to 1.12x, lifts on a soft shadow,
+ * gains a crisp white outline and a bold label, and draws above its neighbours.
  */
 @Composable
 fun AppTile(
@@ -92,7 +92,6 @@ fun AppTile(
 ) {
     val input = rememberTileInput(onOpen, onMenu, onFocus)
     val active = input.active
-    val glow = LocalWallpaperTint.current
     val scale by animateFloatAsState(if (active) 1.12f else 1f, FocusSpring, label = "tileScale")
     val ring by animateFloatAsState(if (active) 1f else 0f, tween(180), label = "tileRing")
     // No shadow at rest: drawing one under every icon is costly on TV hardware
@@ -108,7 +107,7 @@ fun AppTile(
                 scaleY = scale
             }
             .then(input.modifier)
-            .padding(vertical = 6.dp),
+            .padding(vertical = 8.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Box(Modifier.size(iconSize + (RingGap + RingWidth) * 2), contentAlignment = Alignment.Center) {
@@ -123,12 +122,10 @@ fun AppTile(
                 depth = { depth.value },
                 modifier = Modifier
                     .size(iconSize)
-                    // A glow in the wallpaper's colour, read while drawing
+                    // A soft neutral shadow under the lifted icon
                     .graphicsLayer {
                         shadowElevation = lift.toPx()
                         shape = Squircle
-                        ambientShadowColor = glow.value
-                        spotShadowColor = glow.value
                     }
                     .clip(Squircle),
             )
@@ -141,7 +138,7 @@ fun AppTile(
                 fontFamily = Flex,
                 color = if (active) Palette.TextPrimary else Palette.TextSecondary,
                 fontSize = 15.sp,
-                fontWeight = if (active) FontWeight(700) else FontWeight(500),
+                fontWeight = if (active) FontWeight(600) else FontWeight(500),
                 textAlign = TextAlign.Center,
                 shadow = TextShadow,
             ),

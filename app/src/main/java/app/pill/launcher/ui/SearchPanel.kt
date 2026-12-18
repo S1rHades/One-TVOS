@@ -21,6 +21,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -45,7 +46,14 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.foundation.Canvas
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.StrokeJoin
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
@@ -132,8 +140,8 @@ fun SearchPanel(
                         ),
                 ) {
                     SearchField(query, { query = it }, Modifier.focusRequester(field))
-                    Spacer(Modifier.height(14.dp))
-                    Row(horizontalArrangement = Arrangement.spacedBy(22.dp)) {
+                    Spacer(Modifier.height(16.dp))
+                    Row(horizontalArrangement = Arrangement.spacedBy(24.dp)) {
                         Column(Modifier.width(LetterGridWidth)) {
                             LetterGrid(
                                 next = remember(query, apps) { nextLetters(apps.map { it.label }, query) },
@@ -219,11 +227,11 @@ private fun SearchField(value: String, onChange: (String) -> Unit, modifier: Mod
                     .clip(shape)
                     .background(Color(0x14FFFFFF))
                     .border(2.dp, border, shape)
-                    .padding(horizontal = 20.dp, vertical = 14.dp),
+                    .padding(horizontal = 20.dp, vertical = 16.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 SearchIcon(tint = Palette.TextSecondary, iconSize = 24.dp)
-                Spacer(Modifier.width(14.dp))
+                Spacer(Modifier.width(16.dp))
                 Box(Modifier.weight(1f)) {
                     if (value.isEmpty()) Text(tr("Search apps"), color = Palette.TextTertiary, fontSize = 24.sp)
                     inner()
@@ -235,7 +243,7 @@ private fun SearchField(value: String, onChange: (String) -> Unit, modifier: Mod
 
 @Composable
 private fun Hint(text: String) {
-    Text(text, color = Palette.TextSecondary, fontSize = 17.sp, modifier = Modifier.padding(horizontal = 8.dp, vertical = 10.dp))
+    Text(text, color = Palette.TextSecondary, fontSize = 17.sp, modifier = Modifier.padding(horizontal = 8.dp, vertical = 12.dp))
 }
 
 @Composable
@@ -250,7 +258,7 @@ private fun SystemSearchRow(onClick: () -> Unit) {
             .background(bg)
             .onFocusChanged { focused = it.isFocused }
             .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null, onClick = onClick)
-            .padding(horizontal = 18.dp, vertical = 12.dp),
+            .padding(horizontal = 20.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         SearchIcon(tint = fg, iconSize = 20.dp)
@@ -383,9 +391,11 @@ private fun LetterKey(key: String, possible: Boolean, onClick: () -> Unit, modif
             .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null, onClick = onClick),
         contentAlignment = Alignment.Center,
     ) {
-        Text(
+        if (key == DeleteKey) Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            DeleteIcon(fg, 18.dp)
+            Text(tr("Delete"), color = fg, fontSize = 16.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
+        } else Text(
             when (key) {
-                DeleteKey -> "⌫  " + tr("Delete")
                 SpaceKey -> tr("Space")
                 else -> key
             },
@@ -394,5 +404,25 @@ private fun LetterKey(key: String, possible: Boolean, onClick: () -> Unit, modif
             fontWeight = FontWeight.SemiBold,
             maxLines = 1,
         )
+    }
+}
+
+/** Outlined delete key: a tag pointing back, with a cross inside, in the stroke of [SearchIcon]. */
+@Composable
+private fun DeleteIcon(tint: Color, iconSize: Dp) {
+    Canvas(Modifier.size(iconSize)) {
+        val s = size.minDimension
+        val stroke = s * 0.1f
+        val tag = Path().apply {
+            moveTo(s * 0.34f, s * 0.2f)
+            lineTo(s * 0.92f, s * 0.2f)
+            lineTo(s * 0.92f, s * 0.8f)
+            lineTo(s * 0.34f, s * 0.8f)
+            lineTo(s * 0.06f, s * 0.5f)
+            close()
+        }
+        drawPath(tag, tint, style = Stroke(width = stroke, join = StrokeJoin.Round))
+        drawLine(tint, Offset(s * 0.48f, s * 0.36f), Offset(s * 0.76f, s * 0.64f), stroke, StrokeCap.Round)
+        drawLine(tint, Offset(s * 0.76f, s * 0.36f), Offset(s * 0.48f, s * 0.64f), stroke, StrokeCap.Round)
     }
 }

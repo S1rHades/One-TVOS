@@ -103,11 +103,11 @@ fun RenameDialog(app: AppEntry, onRename: (String) -> Unit, onDismiss: () -> Uni
                         .width(440.dp)
                         .shadow(32.dp, DialogShape)
                         .glass(DialogShape)
-                        .padding(22.dp),
+                        .padding(24.dp),
                 ) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Image(app.icon, contentDescription = null, modifier = Modifier.size(44.dp).clip(Squircle))
-                        Spacer(Modifier.width(14.dp))
+                        Spacer(Modifier.width(16.dp))
                         Column(Modifier.weight(1f)) {
                             Text(tr("Rename"), color = Palette.TextPrimary, fontSize = 22.sp, fontWeight = FontWeight.SemiBold)
                             Text(
@@ -159,7 +159,7 @@ private fun NameField(value: TextFieldValue, onChange: (TextFieldValue) -> Unit,
                     .clip(FieldShape)
                     .background(Color(0x14FFFFFF))
                     .border(2.dp, border, FieldShape)
-                    .padding(horizontal = 18.dp, vertical = 13.dp),
+                    .padding(horizontal = 20.dp, vertical = 12.dp),
             ) {
                 if (value.text.isEmpty()) Text(tr("Name"), color = Palette.TextTertiary, fontSize = 22.sp)
                 inner()

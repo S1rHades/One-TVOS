@@ -291,7 +291,7 @@ internal fun PrayersPage(
 ) {
     Group(tr("Mosque")) {
         var mosque by remember(settings.mosque) { mutableStateOf(settings.mosque) }
-        Box(Modifier.padding(horizontal = 18.dp, vertical = 6.dp)) {
+        Box(Modifier.padding(horizontal = 20.dp, vertical = 8.dp)) {
             TextRow(
                 value = mosque,
                 hint = tr("Mosque ID or address, e.g. 1234"),
@@ -305,7 +305,7 @@ internal fun PrayersPage(
         // Which mosque the ID found, by name, so the right one is recognised rather than trusted
         when {
             settings.mosque.isBlank() -> Unit
-            refreshing -> Text(tr("Looking up %1\$s…", settings.mosque), color = Palette.TextSecondary, fontSize = 15.sp, modifier = Modifier.padding(horizontal = 18.dp, vertical = 4.dp))
+            refreshing -> Text(tr("Looking up %1\$s…", settings.mosque), color = Palette.TextSecondary, fontSize = 15.sp, modifier = Modifier.padding(horizontal = 20.dp, vertical = 4.dp))
             prayers != null && prayers.mosque.isNotBlank() -> Text(
                 tr("✓ Found: ") + prayers.mosque,
                 color = PrayerGreen,
@@ -313,7 +313,7 @@ internal fun PrayersPage(
                 fontWeight = FontWeight.Medium,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.padding(horizontal = 18.dp, vertical = 4.dp),
+                modifier = Modifier.padding(horizontal = 20.dp, vertical = 4.dp),
             )
         }
         Note(tr("Type the mosque's ID: the number at the bottom left of its MAWAQIT screen. Or the end of its mawaqit.net address, such as obada-benisaf. MAWAQIT doesn't let other apps search its mosques."))
@@ -357,7 +357,7 @@ internal fun PrayersPage(
             startOpen = settings.prayerApi != DefaultPrayerApi,
         ) {
             var api by remember(settings.prayerApi) { mutableStateOf(settings.prayerApi) }
-            Box(Modifier.padding(horizontal = 18.dp, vertical = 6.dp)) {
+            Box(Modifier.padding(horizontal = 20.dp, vertical = 8.dp)) {
                 TextRow(
                     value = api,
                     hint = DefaultPrayerApi,
@@ -479,7 +479,7 @@ private fun MoveMarks() {
             ) {
                 Text(if (left) "‹" else "›", color = Palette.Focus, fontSize = 20.sp, fontWeight = FontWeight.Bold)
             }
-            if (left) Spacer(Modifier.width(6.dp))
+            if (left) Spacer(Modifier.width(8.dp))
         }
     }
 }

@@ -60,9 +60,9 @@ fun UpdatingPage(version: String?, onHide: () -> Unit) {
             },
         contentAlignment = Alignment.Center,
     ) {
-        Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(14.dp), modifier = Modifier.width(560.dp)) {
+        Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(16.dp), modifier = Modifier.width(560.dp)) {
             CircularProgressIndicator(color = Palette.Accent, strokeWidth = 4.dp, modifier = Modifier.size(52.dp))
-            Spacer(Modifier.height(6.dp))
+            Spacer(Modifier.height(8.dp))
             Text(
                 if (version != null) tr("Updating Pill Launcher to %1\$s", version) else tr("Updating Pill Launcher"),
                 color = Palette.TextPrimary,
@@ -99,7 +99,7 @@ fun UpdatedNotice(version: String, onGone: () -> Unit) {
                 color = Palette.TextPrimary,
                 fontSize = 17.sp,
                 fontWeight = FontWeight.SemiBold,
-                modifier = Modifier.clip(RoundedCornerShape(50)).background(Palette.Panel).padding(horizontal = 22.dp, vertical = 11.dp),
+                modifier = Modifier.clip(RoundedCornerShape(50)).background(Palette.Panel).padding(horizontal = 24.dp, vertical = 12.dp),
             )
         }
     }

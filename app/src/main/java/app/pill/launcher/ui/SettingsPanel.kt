@@ -249,7 +249,7 @@ fun SettingsPanel(
                         .fillMaxHeight()
                         .shadow(32.dp, PanelShape)
                         .glass(PanelShape)
-                        .padding(horizontal = 22.dp, vertical = 22.dp),
+                        .padding(horizontal = 24.dp, vertical = 24.dp),
                 ) {
                     // The heading changes with the page below it, not ahead of it
                     AnimatedContent(
@@ -269,7 +269,7 @@ fun SettingsPanel(
                             Text(shown?.title ?: tr("Settings"), color = Palette.TextPrimary, fontSize = 28.sp, fontWeight = FontWeight.SemiBold)
                         }
                     }
-                    Spacer(Modifier.height(18.dp))
+                    Spacer(Modifier.height(20.dp))
 
                     // The category list, or one category's page sliding in over it
                     AnimatedContent(

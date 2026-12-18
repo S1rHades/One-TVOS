@@ -48,7 +48,7 @@ fun HomePrompt(onSetUp: () -> Unit, onDismiss: () -> Unit, modifier: Modifier = 
     Row(
         modifier
             .glass(PromptShape)
-            .padding(start = 22.dp, end = 10.dp, top = 10.dp, bottom = 10.dp),
+            .padding(start = 24.dp, end = 12.dp, top = 12.dp, bottom = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Column(Modifier.weight(1f, fill = false)) {
@@ -60,7 +60,7 @@ fun HomePrompt(onSetUp: () -> Unit, onDismiss: () -> Unit, modifier: Modifier = 
                 maxLines = 2,
             )
         }
-        Spacer(Modifier.width(18.dp))
+        Spacer(Modifier.width(20.dp))
         PillButton(tr("Set up"), primary = true, onClick = onSetUp)
         Spacer(Modifier.width(8.dp))
         PillButton(tr("Not now"), primary = false, onClick = onDismiss)
@@ -98,7 +98,7 @@ fun SetupCard(
     Row(
         modifier
             .glass(PromptShape)
-            .padding(start = 18.dp, end = 10.dp, top = 10.dp, bottom = 10.dp),
+            .padding(start = 20.dp, end = 12.dp, top = 12.dp, bottom = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Box(Modifier.size(46.dp), contentAlignment = Alignment.Center) {
@@ -128,7 +128,7 @@ fun SetupCard(
             )
         }
         if (next != null) {
-            Spacer(Modifier.width(18.dp))
+            Spacer(Modifier.width(20.dp))
             if (nextAction != null) {
                 PillButton(nextAction, primary = true, onClick = onNext)
                 Spacer(Modifier.width(8.dp))

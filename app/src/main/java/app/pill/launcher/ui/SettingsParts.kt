@@ -71,11 +71,10 @@ private val SettingRowShape = RoundedCornerShape(16.dp)
 internal fun Group(label: String?, content: @Composable ColumnScope.() -> Unit) {
     if (label != null) {
         Text(
-            label.uppercase(),
+            label,
             color = Palette.TextTertiary,
-            fontSize = 13.sp,
-            fontWeight = FontWeight.SemiBold,
-            letterSpacing = tracking(1.4f),
+            fontSize = 15.sp,
+            fontWeight = FontWeight.Medium,
             modifier = Modifier.padding(start = 12.dp, bottom = 8.dp),
         )
     }
@@ -179,7 +178,7 @@ internal fun Switch(checked: Boolean, focused: Boolean) {
             .size(width = 48.dp, height = 28.dp)
             .clip(CircleShape)
             .background(track)
-            .padding(3.dp),
+            .padding(4.dp),
     ) {
         Box(
             Modifier
@@ -201,7 +200,7 @@ internal fun Stepper(value: String, canDecrease: Boolean, canIncrease: Boolean, 
             color = color,
             fontSize = 17.sp,
             fontWeight = FontWeight.SemiBold,
-            modifier = Modifier.padding(horizontal = 10.dp),
+            modifier = Modifier.padding(horizontal = 12.dp),
         )
         if (focused) Text("›", color = color.copy(alpha = if (canIncrease) 0.85f else 0.2f), fontSize = 24.sp)
     }
@@ -238,7 +237,7 @@ internal fun Mark(symbol: String, focused: Boolean) {
 
 @Composable
 internal fun Note(text: String) {
-    Text(text, color = Palette.TextTertiary, fontSize = 14.sp, modifier = Modifier.padding(horizontal = 18.dp, vertical = 10.dp))
+    Text(text, color = Palette.TextTertiary, fontSize = 14.sp, modifier = Modifier.padding(horizontal = 20.dp, vertical = 12.dp))
 }
 
 /** Typing a name to search for (a team, a town): OK opens the TV keyboard. */
@@ -271,7 +270,7 @@ internal fun TeamSearchField(
                     .clip(SettingRowShape)
                     .background(Color(0x14FFFFFF))
                     .border(2.dp, border, SettingRowShape)
-                    .padding(horizontal = 18.dp, vertical = 12.dp),
+                    .padding(horizontal = 20.dp, vertical = 12.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 SearchIcon(tint = Palette.TextSecondary, iconSize = 20.dp)
@@ -327,7 +326,7 @@ internal fun TextRow(value: String, hint: String, onChange: (String) -> Unit, on
                     .clip(SettingRowShape)
                     .background(Color(0x14FFFFFF))
                     .border(2.dp, border, SettingRowShape)
-                    .padding(horizontal = 18.dp, vertical = 12.dp),
+                    .padding(horizontal = 20.dp, vertical = 12.dp),
             ) {
                 if (value.isEmpty()) Text(hint, color = Palette.TextTertiary, fontSize = 17.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 inner()

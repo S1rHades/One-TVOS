@@ -152,11 +152,11 @@ fun ForecastPage(weather: Weather, mode: WeatherMode, onDismiss: () -> Unit) {
             }
             PageCard(6, Modifier.width(272.dp).fillMaxSize()) {
                 PageLabel(tr("Today"))
-                Spacer(Modifier.height(6.dp))
+                Spacer(Modifier.height(8.dp))
                 for (item in todayAgenda(weather, hours, days, today, zone, mode, clock, hourOnly)) {
-                    Row(Modifier.padding(top = 10.dp)) {
-                        Box(Modifier.padding(top = 6.dp).size(8.dp).background(item.color, CircleShape))
-                        Spacer(Modifier.width(10.dp))
+                    Row(Modifier.padding(top = 12.dp)) {
+                        Box(Modifier.padding(top = 8.dp).size(8.dp).background(item.color, CircleShape))
+                        Spacer(Modifier.width(12.dp))
                         Column {
                             Text(item.title, color = Palette.TextPrimary, fontSize = 16.sp, fontWeight = FontWeight(560), maxLines = 1)
                             Text(item.detail, color = Palette.TextSecondary, fontSize = 14.sp, maxLines = 2, overflow = TextOverflow.Ellipsis)
@@ -244,7 +244,7 @@ private fun WeekChart(days: List<DayForecast>, today: LocalDate, selected: Int, 
             drawText(tip, topLeft = Offset(cx - w / 2 + pad, ty + 4.dp.toPx()))
         }
         // The days' skies, in a row under the bars
-        Row(Modifier.fillMaxWidth().align(Alignment.BottomCenter).padding(bottom = 22.dp)) {
+        Row(Modifier.fillMaxWidth().align(Alignment.BottomCenter).padding(bottom = 24.dp)) {
             for (d in days) {
                 Box(Modifier.weight(1f), contentAlignment = Alignment.Center) { WeatherIcon(skyFor(d.code), true, 22.dp) }
             }

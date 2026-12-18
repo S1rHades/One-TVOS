@@ -601,15 +601,15 @@ private fun BrowseScreen(site: TvSite, s: SiteScreen, icon: androidx.compose.ui.
         Column(Modifier.fillMaxSize()) {
             TopBar(site, s, icon)
             // The spotlight: what focus is on, large
-            Column(Modifier.padding(start = 48.dp, top = 14.dp, end = 48.dp).width(420.dp).height(178.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Column(Modifier.padding(start = 48.dp, top = 16.dp, end = 48.dp).width(420.dp).height(178.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 val title = spot?.title?.ifBlank { null } ?: site.name
-                Text(title, color = Color.White, fontSize = 34.sp, fontWeight = FontWeight.Bold, lineHeight = 38.sp, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                Text(title, color = Color.White, fontSize = 34.sp, fontWeight = FontWeight.SemiBold, lineHeight = 38.sp, maxLines = 2, overflow = TextOverflow.Ellipsis)
                 val more = spot?.description?.ifBlank { null } ?: spot?.subtitle?.ifBlank { null }
                 if (more != null) Text(more, color = Color(0xFFCFD3DC), fontSize = 14.sp, lineHeight = 19.sp, maxLines = 3, overflow = TextOverflow.Ellipsis)
                 if (s.line == -1 && scan.heroes.isNotEmpty()) {
                     Spacer(Modifier.height(4.dp))
-                    Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
-                        SiteButton("▶  " + tr("Play"), s.button == 0)
+                    Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
+                        SiteButton(tr("Play"), s.button == 0, play = true)
                         SiteButton(tr("More info"), s.button == 1)
                         if (scan.heroes.size > 1) Dots(scan.heroes.size, s.hero)
                     }
@@ -623,7 +623,7 @@ private fun BrowseScreen(site: TvSite, s: SiteScreen, icon: androidx.compose.ui.
 @Composable
 private fun TopBar(site: TvSite, s: SiteScreen, icon: androidx.compose.ui.graphics.ImageBitmap?) {
     val items = site.topItems(s)
-    Row(Modifier.fillMaxWidth().padding(start = 48.dp, end = 48.dp, top = 26.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(18.dp)) {
+    Row(Modifier.fillMaxWidth().padding(start = 48.dp, end = 48.dp, top = 28.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(20.dp)) {
         if (icon != null) androidx.compose.foundation.Image(icon, null, Modifier.size(30.dp).clip(RoundedCornerShape(8.dp)))
         if (site.nav.isEmpty()) Text(site.name, color = Color.White, fontSize = 17.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
         items.forEachIndexed { i, item ->
@@ -631,16 +631,20 @@ private fun TopBar(site: TvSite, s: SiteScreen, icon: androidx.compose.ui.graphi
             if (item.search || (item.signIn && items.none { it.search })) Spacer(Modifier.weight(1f))
             val focused = s.line == -2 && site.navFocus == i
             val current = item.card != null && !item.signIn && s.first && site.tab == i
-            Box(
-                Modifier.clip(RoundedCornerShape(50)).background(if (focused) Color.White else Color.Transparent).padding(horizontal = 12.dp, vertical = 5.dp),
+            val fg = when {
+                focused -> Ink
+                current -> Color.White
+                else -> Muted
+            }
+            Row(
+                Modifier.clip(RoundedCornerShape(50)).background(if (focused) Color.White else Color.Transparent).padding(horizontal = 12.dp, vertical = 4.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
+                if (item.search) SearchIcon(fg, 16.dp)
                 Text(
-                    (if (item.search) "⌕  " else "") + item.title,
-                    color = when {
-                        focused -> Ink
-                        current -> Color.White
-                        else -> Muted
-                    },
+                    item.title,
+                    color = fg,
                     fontSize = 15.sp,
                     fontWeight = if (current || focused) FontWeight.SemiBold else FontWeight.Normal,
                     maxLines = 1,
@@ -675,8 +679,8 @@ private fun CardRow(row: SiteRow, r: Int, s: SiteScreen, referer: String) {
     // The site's own shape for its pictures: posters taller, banners wider, at one height a row
     val h: Dp = if (row.tall) 168.dp else 112.dp
     val w: Dp = (h.value * row.shape).coerceIn(72f, 380f).dp
-    Column(Modifier.padding(bottom = 18.dp)) {
-        Row(Modifier.padding(start = 48.dp, bottom = 8.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+    Column(Modifier.padding(bottom = 20.dp)) {
+        Row(Modifier.padding(start = 48.dp, bottom = 8.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             val title = row.title.ifBlank { if (s.kind == SiteScreenKind.Details) tr("More like this") else if (row.tabs.isEmpty()) tr("More") else "" }
             if (title.isNotEmpty()) Text(title, color = if (focusedRow || onTabs) Color.White else Muted, fontSize = 16.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
             // Its tabs: the one showing underlined, the focused one in white
@@ -698,7 +702,7 @@ private fun CardRow(row: SiteRow, r: Int, s: SiteScreen, referer: String) {
                 }
             }
         }
-        LazyRow(state = state, contentPadding = PaddingValues(start = 48.dp, end = 120.dp), horizontalArrangement = Arrangement.spacedBy(14.dp), userScrollEnabled = false) {
+        LazyRow(state = state, contentPadding = PaddingValues(start = 48.dp, end = 120.dp), horizontalArrangement = Arrangement.spacedBy(16.dp), userScrollEnabled = false) {
             itemsIndexed(row.cards) { c, card ->
                 SiteCardView(card, focusedRow && c == col, w, h, referer)
             }
@@ -716,24 +720,27 @@ private fun SiteCardView(card: SiteCard, focused: Boolean, w: Dp, h: Dp, referer
             .then(if (focused) Modifier.border(3.dp, Color.White, shape) else Modifier),
     ) {
         // The title shows until the picture covers it, or always when there is none
-        Text(card.title, color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, maxLines = 3, overflow = TextOverflow.Ellipsis, modifier = Modifier.align(Alignment.BottomStart).padding(10.dp))
+        Text(card.title, color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, maxLines = 3, overflow = TextOverflow.Ellipsis, modifier = Modifier.align(Alignment.BottomStart).padding(12.dp))
         SitePicture(card.image, referer, Modifier.fillMaxSize())
     }
 }
 
 @Composable
-private fun SiteButton(label: String, focused: Boolean) {
-    Box(
-        Modifier.height(40.dp).clip(RoundedCornerShape(6.dp)).background(if (focused) Color.White else Color.White.copy(alpha = 0.16f)).padding(horizontal = 20.dp),
-        contentAlignment = Alignment.Center,
+private fun SiteButton(label: String, focused: Boolean, play: Boolean = false) {
+    val fg = if (focused) Ink else Color.White
+    Row(
+        Modifier.height(40.dp).clip(RoundedCornerShape(8.dp)).background(if (focused) Color.White else Color.White.copy(alpha = 0.16f)).padding(horizontal = 20.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        Text(label, color = if (focused) Ink else Color.White, fontSize = 15.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
+        if (play) PlayIcon(playing = false, size = 14, color = fg)
+        Text(label, color = fg, fontSize = 15.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
     }
 }
 
 @Composable
 private fun Dots(n: Int, on: Int) {
-    Row(horizontalArrangement = Arrangement.spacedBy(5.dp), modifier = Modifier.padding(start = 8.dp)) {
+    Row(horizontalArrangement = Arrangement.spacedBy(4.dp), modifier = Modifier.padding(start = 8.dp)) {
         repeat(n) { i -> Box(Modifier.size(if (i == on) 8.dp else 6.dp).clip(RoundedCornerShape(50)).background(if (i == on) Color.White else Muted.copy(alpha = 0.6f))) }
     }
 }
@@ -747,9 +754,9 @@ private fun DetailsScreen(site: TvSite, s: SiteScreen) {
     Box(Modifier.fillMaxSize()) {
         Backdrop(image, referer)
         Column(Modifier.fillMaxSize()) {
-            Column(Modifier.padding(start = 48.dp, top = 44.dp, end = 48.dp).width(470.dp).height(260.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Column(Modifier.padding(start = 48.dp, top = 44.dp, end = 48.dp).width(470.dp).height(260.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Text(site.name, color = Muted, fontSize = 14.sp, maxLines = 1)
-                Text(d.title.ifBlank { s.preview?.title.orEmpty() }, color = Color.White, fontSize = 38.sp, lineHeight = 42.sp, fontWeight = FontWeight.Bold, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                Text(d.title.ifBlank { s.preview?.title.orEmpty() }, color = Color.White, fontSize = 38.sp, lineHeight = 42.sp, fontWeight = FontWeight.SemiBold, maxLines = 2, overflow = TextOverflow.Ellipsis)
                 if (d.facts.isNotEmpty()) {
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         d.facts.forEach { f ->
@@ -760,8 +767,8 @@ private fun DetailsScreen(site: TvSite, s: SiteScreen) {
                 val text = d.description.ifBlank { s.preview?.description.orEmpty() }
                 if (text.isNotBlank()) Text(text, color = Color(0xFFCFD3DC), fontSize = 15.sp, lineHeight = 21.sp, maxLines = 4, overflow = TextOverflow.Ellipsis)
                 Spacer(Modifier.height(2.dp))
-                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    SiteButton("▶  " + tr("Play"), s.line == -1 && s.button == 0)
+                Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    SiteButton(tr("Play"), s.line == -1 && s.button == 0, play = true)
                     SiteButton(tr("Open as web page"), s.line == -1 && s.button == 1)
                 }
             }
@@ -776,7 +783,7 @@ private fun LoadingScreen(site: TvSite, s: SiteScreen) {
     Box(Modifier.fillMaxSize()) {
         Backdrop(p?.image, null)
         Column(Modifier.align(Alignment.CenterStart).padding(start = 48.dp).width(470.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
-            Text(p?.title?.ifBlank { null } ?: site.name, color = Color.White, fontSize = 34.sp, fontWeight = FontWeight.Bold, maxLines = 2, overflow = TextOverflow.Ellipsis)
+            Text(p?.title?.ifBlank { null } ?: site.name, color = Color.White, fontSize = 34.sp, fontWeight = FontWeight.SemiBold, maxLines = 2, overflow = TextOverflow.Ellipsis)
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 CircularProgressIndicator(color = Color.White, strokeWidth = 3.dp, modifier = Modifier.size(22.dp))
                 Text(tr("Loading"), color = Muted, fontSize = 15.sp)
@@ -788,7 +795,7 @@ private fun LoadingScreen(site: TvSite, s: SiteScreen) {
 @Composable
 private fun Starting() {
     Box(Modifier.fillMaxSize().background(Ink.copy(alpha = 0.72f)), contentAlignment = Alignment.Center) {
-        Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(14.dp)) {
+        Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(16.dp)) {
             CircularProgressIndicator(color = Color(0xFFE50914), strokeWidth = 4.dp, modifier = Modifier.size(44.dp))
             Text(tr("Starting the video"), color = Color.White, fontSize = 16.sp)
         }
@@ -797,7 +804,7 @@ private fun Starting() {
 
 @Composable
 private fun Notice(text: String, modifier: Modifier) {
-    Box(modifier.padding(bottom = 36.dp).clip(RoundedCornerShape(10.dp)).background(Color(0xEE1B1F28)).padding(horizontal = 18.dp, vertical = 10.dp)) {
+    Box(modifier.padding(bottom = 36.dp).clip(RoundedCornerShape(10.dp)).background(Color(0xEE1B1F28)).padding(horizontal = 20.dp, vertical = 12.dp)) {
         Text(text, color = Color.White, fontSize = 15.sp)
     }
 }
@@ -806,9 +813,9 @@ private fun Notice(text: String, modifier: Modifier) {
 private fun SiteMenu(site: TvSite) {
     Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.5f)), contentAlignment = Alignment.CenterEnd) {
         Column(
-            Modifier.padding(end = 48.dp).width(300.dp).clip(RoundedCornerShape(14.dp)).background(Color(0xF21B1F28)).padding(vertical = 10.dp),
+            Modifier.padding(end = 48.dp).width(300.dp).clip(RoundedCornerShape(14.dp)).background(Color(0xF21B1F28)).padding(vertical = 12.dp),
         ) {
-            Text(site.name, color = Muted, fontSize = 13.sp, modifier = Modifier.padding(horizontal = 18.dp, vertical = 8.dp), maxLines = 1)
+            Text(site.name, color = Muted, fontSize = 13.sp, modifier = Modifier.padding(horizontal = 20.dp, vertical = 8.dp), maxLines = 1)
             site.menuItems.forEachIndexed { i, label ->
                 val f = site.menuItem == i
                 Text(
@@ -816,7 +823,7 @@ private fun SiteMenu(site: TvSite) {
                     color = if (f) Ink else Color.White,
                     fontSize = 16.sp,
                     fontWeight = if (f) FontWeight.SemiBold else FontWeight.Normal,
-                    modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp).clip(RoundedCornerShape(8.dp)).background(if (f) Color.White else Color.Transparent).padding(horizontal = 12.dp, vertical = 10.dp),
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp).clip(RoundedCornerShape(8.dp)).background(if (f) Color.White else Color.Transparent).padding(horizontal = 12.dp, vertical = 12.dp),
                 )
             }
         }

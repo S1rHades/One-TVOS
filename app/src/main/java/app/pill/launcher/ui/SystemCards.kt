@@ -72,7 +72,7 @@ internal fun DaylightCard(weather: Weather?, compact: Boolean, modifier: Modifie
     WidgetCard(Color(0xFFFFA94D), modifier) {
         Column(Modifier.align(Alignment.Center)) {
             CardLabel(if (compact) tr("Daylight") else tr("Sunrise & sunset"))
-            Spacer(Modifier.height(6.dp))
+            Spacer(Modifier.height(8.dp))
             Row(verticalAlignment = Alignment.CenterVertically) {
                 val fraction = times?.let {
                     val day = Duration.between(it.sunrise, it.sunset).seconds.toFloat()
@@ -155,7 +155,7 @@ internal fun SystemCard(compact: Boolean, modifier: Modifier) {
                     Spacer(Modifier.width(4.dp))
                     KeyIcon(Color(0xFF8CE99A), 16.dp)
                 }
-                Spacer(Modifier.width(7.dp))
+                Spacer(Modifier.width(8.dp))
                 CardLabel(
                     if (compact) tr("System") else tr("System · Android %1\$s", android.os.Build.VERSION.RELEASE),
                     color = if (online) Palette.TextTertiary else Color(0xFFFF8787),
@@ -181,7 +181,7 @@ private fun UsageBar(label: String, free: Long, total: Long) {
             Spacer(Modifier.weight(1f))
             Text(tr("%1\$s free", formatBytes(free)), style = lineStyle(14.sp, if (low) Color(0xFFFFC078) else Palette.TextPrimary, 600), maxLines = 1)
         }
-        Spacer(Modifier.height(3.dp))
+        Spacer(Modifier.height(4.dp))
         Box(Modifier.fillMaxWidth().height(4.dp).clip(RoundedCornerShape(2.dp)).background(Color(0x33FFFFFF))) {
             Box(Modifier.fillMaxWidth(used).height(4.dp).background(if (low) Color(0xFFFFC078) else Color.White, RoundedCornerShape(2.dp)))
         }

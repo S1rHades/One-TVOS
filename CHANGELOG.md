@@ -3,6 +3,17 @@
 Pill Launcher is built from `main` on every change; the newest build is always the
 [`latest` release](https://github.com/S1rHades/One-TVOS/releases/tag/latest).
 
+## 4.8 (December 2026)
+
+A calmer, more even look, from an unslop design pass over every screen. Nothing moves or works differently:
+
+- **Labels in plain case**: card, page, notification and Settings labels read "Next match" and "Your teams" instead of spaced-out capitals, a little larger so they read from the sofa. Prayer names and the mosque name on the prayer card too.
+- **Neutral shadows**: the focused app and All apps cards lift on a soft grey shadow instead of a coloured or white glow.
+- **Drawn icons**: Play on a website's details, Search in a website's top line and Delete on the search grid use drawn icons instead of text symbols.
+- **Even spacing**: gaps and padding sit on a 4 dp grid, so rows and cards line up the same way on every screen.
+- **Steadier focus**: the focus ring and the Settings highlight settle without a bounce, and the speed test's verdict fades in.
+- **Lighter headings**: titles and scores use a semi-bold weight instead of bold.
+
 ## 4.7 (December 2026)
 
 Quicker to get around, from a design and accessibility review of every screen:

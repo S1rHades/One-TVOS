@@ -545,15 +545,19 @@ class Screenshots {
             }
         }
         val seen = Array(rows) { BooleanArray(cols) }
-        var found = 0
+        // Each shape's bounds (top, left, bottom, right in blocks); a white island that text cuts
+        // off inside a bigger shape (a focused row around its subtitle) is part of that shape
+        val shapes = mutableListOf<IntArray>()
         for (r in 0 until rows) for (c in 0 until cols) {
             if (!white[r][c] || seen[r][c]) continue
             var area = 0
+            val box = intArrayOf(r, c, r, c)
             val stack = ArrayDeque(listOf(r to c))
             seen[r][c] = true
             while (stack.isNotEmpty()) {
                 val (y, x) = stack.removeLast()
                 area++
+                box[0] = minOf(box[0], y); box[1] = minOf(box[1], x); box[2] = maxOf(box[2], y); box[3] = maxOf(box[3], x)
                 for ((dy, dx) in listOf(1 to 0, -1 to 0, 0 to 1, 0 to -1)) {
                     val ny = y + dy
                     val nx = x + dx
@@ -563,9 +567,11 @@ class Screenshots {
                     }
                 }
             }
-            if (area >= 4) found++
+            if (area >= 4) shapes += box
         }
-        return found
+        return shapes.count { inner ->
+            shapes.none { outer -> outer !== inner && outer[0] <= inner[0] && outer[1] <= inner[1] && outer[2] >= inner[2] && outer[3] >= inner[3] }
+        }
     }
 
     /** With no widget that takes focus, Up from Favorites and Down from the bar skip the widgets. */
@@ -1184,8 +1190,8 @@ class Screenshots {
         val four = listOf(WidgetKind.Clock, WidgetKind.Weather, WidgetKind.Fennecs, WidgetKind.System)
         show("mountain-lake", pins = favorites, settings = LauncherSettings(weather = WeatherMode.Celsius, widgets = four))
         // Each card says as much as fits: the high and low, and the football card's next match
-        for (label in listOf("16°", "NEXT")) compose.onNodeWithText(label, substring = true).assertIsDisplayed()
-        compose.onNodeWithText("SYSTEM", substring = true).assertIsDisplayed()
+        for (label in listOf("16°", "Next")) compose.onNodeWithText(label, substring = true).assertIsDisplayed()
+        compose.onNodeWithText("System", substring = true).assertIsDisplayed()
         compose.onRoot().captureRoboImage(File(out, "widgets.png").path)
     }
 
@@ -1248,7 +1254,7 @@ class Screenshots {
         val now = java.time.LocalDateTime.now()
         val inMinutes = if (now.plusMinutes(135).toLocalDate() == now.toLocalDate()) 135L else 5L
         show("mountain-lake", pins = favorites, football = matchDay(inMinutes))
-        compose.onNodeWithText("KICK-OFF IN", substring = true).assertIsDisplayed()
+        compose.onNodeWithText("kick-off in", substring = true, ignoreCase = true).assertIsDisplayed()
         compose.onRoot().captureRoboImage(File(out, "match-day.png").path)
     }
 
@@ -1269,9 +1275,9 @@ class Screenshots {
         compose.onNode(hasClickAction() and (hasText("Algeria", substring = true) or hasText("ALG", substring = true) or hasText("ARS", substring = true)))
             .performSemanticsAction(SemanticsActions.OnClick)
         settle()
-        compose.onNodeWithText("LATEST RESULT").assertIsDisplayed()
+        compose.onNodeWithText("Latest result").assertIsDisplayed()
         // No table any more: the match fills the page
-        compose.onNodeWithText("NEXT MATCH").assertIsDisplayed()
+        compose.onNodeWithText("Next match").assertIsDisplayed()
         compose.onNodeWithText("Manchester City").assertDoesNotExist()
         captureScreenRoboImage(File(out, "football-hub.png").path)
     }
@@ -1282,7 +1288,7 @@ class Screenshots {
         show("misty-valley", pins = favorites, weather = forecastWeather)
         compose.onAllNodes(hasClickAction() and hasText("Lisbon", substring = true)).onFirst().performSemanticsAction(SemanticsActions.OnClick)
         settle()
-        compose.onNodeWithText("FEELS LIKE").assertIsDisplayed()
+        compose.onNodeWithText("Feels like").assertIsDisplayed()
         compose.onNodeWithText("Tomorrow").assertIsDisplayed()
         captureScreenRoboImage(File(out, "forecast.png").path)
     }
@@ -1295,7 +1301,7 @@ class Screenshots {
         compose.onAllNodes(hasClickAction() and hasText(weekday, substring = true)).onFirst()
             .performSemanticsAction(SemanticsActions.OnClick)
         settle()
-        compose.onNodeWithText("WORLD CLOCKS").assertIsDisplayed()
+        compose.onNodeWithText("World clocks").assertIsDisplayed()
         compose.onNodeWithText("Algiers").assertIsDisplayed()
         captureScreenRoboImage(File(out, "clock.png").path)
     }
@@ -1305,9 +1311,9 @@ class Screenshots {
     fun headlines() {
         val four = listOf(WidgetKind.Clock, WidgetKind.Weather, WidgetKind.Fennecs, WidgetKind.Headlines)
         show("pine-forest", pins = favorites, news = news, settings = LauncherSettings(weather = WeatherMode.Celsius, widgets = four, newsTopics = setOf(NewsTopic.Russia)))
-        compose.onNodeWithText("RUSSIA", substring = true).assertIsDisplayed()
+        compose.onNodeWithText("Russia", substring = true).assertIsDisplayed()
         compose.onRoot().captureRoboImage(File(out, "headlines.png").path)
-        compose.onNodeWithText("RUSSIA", substring = true).performSemanticsAction(SemanticsActions.OnClick)
+        compose.onNodeWithText("Russia", substring = true).performSemanticsAction(SemanticsActions.OnClick)
         settle()
         compose.onNodeWithText("Up / Down for more", substring = true).assertIsDisplayed()
         captureScreenRoboImage(File(out, "headline-page.png").path)
@@ -1361,7 +1367,7 @@ class Screenshots {
             "canyon-river", pins = favorites, prayers = times,
             settings = LauncherSettings(weather = WeatherMode.Celsius, widgets = listOf(WidgetKind.Clock, WidgetKind.Prayers), mosque = "moscow-cathedral-mosque"),
         )
-        compose.onNodeWithText("MOSCOW CATHEDRAL MOSQUE").assertIsDisplayed()
+        compose.onNodeWithText("Moscow Cathedral Mosque").assertIsDisplayed()
         compose.onNodeWithText("Maghrib").assertIsDisplayed()
         compose.onNodeWithText("in 4", substring = true).assertIsDisplayed()
         compose.onRoot().captureRoboImage(File(out, "prayer-widget.png").path)

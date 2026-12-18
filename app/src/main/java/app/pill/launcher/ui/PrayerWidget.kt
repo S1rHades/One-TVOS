@@ -90,9 +90,9 @@ fun PrayerWidget(
         Row(verticalAlignment = Alignment.CenterVertically) {
             // The mosque's name comes first; the age gets what room is left, or goes
             FitText(
-                times.mosque.ifBlank { tr("Prayer times") }.uppercase(),
-                style = TextStyle(fontFamily = Flex, color = if (times.fromCache) Palette.TextTertiary else PrayerGreen.copy(alpha = 0.9f), fontSize = 12.sp, fontWeight = FontWeight(650), letterSpacing = tracking(1.3f)),
-                shorter = listOf("PRAYERS"),
+                times.mosque.ifBlank { tr("Prayer times") },
+                style = TextStyle(fontFamily = Flex, color = if (times.fromCache) Palette.TextTertiary else PrayerGreen.copy(alpha = 0.9f), fontSize = 14.sp, fontWeight = FontWeight(560)),
+                shorter = listOf(tr("Prayers")),
             )
             Spacer(Modifier.width(8.dp))
             FitText(
@@ -182,7 +182,7 @@ private fun PrayerStrip(times: PrayerTimes, next: NextPrayer?, clock: DateTimeFo
                     }
                     Text(
                         shortTitle(prayer),
-                        style = TextStyle(fontFamily = Flex, color = if (current) Palette.TextPrimary else Palette.TextTertiary, fontSize = 10.sp, fontWeight = FontWeight(650), letterSpacing = tracking(0.8f)),
+                        style = TextStyle(fontFamily = Flex, color = if (current) Palette.TextPrimary else Palette.TextTertiary, fontSize = 12.sp, fontWeight = FontWeight(560)),
                         maxLines = 1,
                     )
                 }
@@ -199,7 +199,7 @@ private fun PrayerStrip(times: PrayerTimes, next: NextPrayer?, clock: DateTimeFo
     }
 }
 
-private fun shortTitle(p: Prayer): String = p.title.uppercase()
+private fun shortTitle(p: Prayer): String = p.title
 
 /** "Saved 3 h ago" or "Yesterday's times" under a compact card, when nothing comes after the next prayer. */
 private fun lastLine(times: PrayerTimes): String =
@@ -210,7 +210,7 @@ private fun lastLine(times: PrayerTimes): String =
 fun PrayerEmpty(error: String?, hasMosque: Boolean, modifier: Modifier = Modifier) {
     Column(modifier) {
         PageLabel(tr("Prayer times"))
-        Spacer(Modifier.height(6.dp))
+        Spacer(Modifier.height(8.dp))
         FitText(
             when {
                 !hasMosque -> tr("Choose a mosque in Settings")

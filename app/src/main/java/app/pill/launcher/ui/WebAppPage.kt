@@ -435,12 +435,12 @@ fun WebAppPage(viewer: WebViewer, icon: ImageBitmap?, modifier: Modifier = Modif
                 Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.width(620.dp)) {
                     if (icon != null) {
                         Image(icon, contentDescription = null, modifier = Modifier.size(84.dp).clip(Squircle))
-                        Spacer(Modifier.height(22.dp))
+                        Spacer(Modifier.height(24.dp))
                     }
                     Text(tr("Can't open %1\$s", hostOf(s.url)), color = Palette.TextPrimary, fontSize = 30.sp, fontWeight = FontWeight.SemiBold, textAlign = TextAlign.Center)
-                    Spacer(Modifier.height(10.dp))
+                    Spacer(Modifier.height(12.dp))
                     Text(problem, color = Palette.TextSecondary, fontSize = 19.sp, textAlign = TextAlign.Center, maxLines = 3, overflow = TextOverflow.Ellipsis)
-                    Spacer(Modifier.height(26.dp))
+                    Spacer(Modifier.height(28.dp))
                     Text(tr("OK to try again · Back to leave"), color = Palette.TextTertiary, fontSize = 17.sp)
                 }
             }
@@ -463,7 +463,7 @@ fun WebAppPage(viewer: WebViewer, icon: ImageBitmap?, modifier: Modifier = Modif
                 else tr("Arrows jump between links · OK opens · Hold OK for options"),
                 color = Palette.TextPrimary,
                 fontSize = 18.sp,
-                modifier = Modifier.clip(RoundedCornerShape(99.dp)).background(Color(0xE60B0F1A)).padding(horizontal = 26.dp, vertical = 13.dp),
+                modifier = Modifier.clip(RoundedCornerShape(99.dp)).background(Color(0xE60B0F1A)).padding(horizontal = 28.dp, vertical = 12.dp),
             )
         }
         // A full-screen video: how the remote works it, for a few seconds; the pointer, once out,
@@ -494,7 +494,7 @@ fun WebAppPage(viewer: WebViewer, icon: ImageBitmap?, modifier: Modifier = Modif
                 else tr("OK plays or pauses · ← → skip · ↑ the player's buttons · Back leaves full screen"),
                 color = Palette.TextPrimary,
                 fontSize = 18.sp,
-                modifier = Modifier.clip(RoundedCornerShape(99.dp)).background(Color(0xE60B0F1A)).padding(horizontal = 26.dp, vertical = 13.dp),
+                modifier = Modifier.clip(RoundedCornerShape(99.dp)).background(Color(0xE60B0F1A)).padding(horizontal = 28.dp, vertical = 12.dp),
             )
         }
         if (viewer.menuOpen) {
@@ -503,7 +503,7 @@ fun WebAppPage(viewer: WebViewer, icon: ImageBitmap?, modifier: Modifier = Modif
                 header = {
                     if (icon != null) {
                         Image(icon, contentDescription = null, modifier = Modifier.size(44.dp).clip(Squircle))
-                        Spacer(Modifier.width(14.dp))
+                        Spacer(Modifier.width(16.dp))
                     }
                     Column {
                         Text(s.name, color = Palette.TextPrimary, fontSize = 22.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)

@@ -378,7 +378,7 @@ fun TvPlayerScreen(player: TvPlayer, video: @Composable () -> Unit) {
         if (player.panel == TvPlayer.Panel.Speed) SpeedPanel(player)
         player.error?.let { problem ->
             Column(Modifier.align(Alignment.Center).padding(48.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                Text(tr("This video can't play here"), color = Color.White, fontSize = 30.sp, fontWeight = FontWeight.Bold)
+                Text(tr("This video can't play here"), color = Color.White, fontSize = 30.sp, fontWeight = FontWeight.SemiBold)
                 Spacer(Modifier.height(12.dp))
                 Text(problem, color = Color(0xB3FFFFFF), fontSize = 18.sp, maxLines = 2, overflow = TextOverflow.Ellipsis)
                 Spacer(Modifier.height(24.dp))
@@ -409,7 +409,7 @@ private fun PlayFlash(player: TvPlayer) {
 
 /** Play (a triangle) or pause (two bars), drawn. */
 @Composable
-private fun PlayIcon(playing: Boolean, size: Int, color: Color = Color.White) {
+internal fun PlayIcon(playing: Boolean, size: Int, color: Color = Color.White) {
     Canvas(Modifier.size(size.dp)) {
         val w = this.size.width
         val h = this.size.height
@@ -443,7 +443,7 @@ private fun Controls(player: TvPlayer) {
                 player.title,
                 color = Color.White,
                 fontSize = 26.sp,
-                fontWeight = FontWeight.Bold,
+                fontWeight = FontWeight.SemiBold,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
                 modifier = Modifier.padding(start = 56.dp, top = 36.dp, end = 56.dp),
@@ -453,13 +453,13 @@ private fun Controls(player: TvPlayer) {
         Column(
             Modifier.align(Alignment.BottomCenter).fillMaxWidth()
                 .background(Brush.verticalGradient(listOf(Color.Transparent, Color(0xE6000000))))
-                .padding(start = 56.dp, end = 56.dp, top = 90.dp, bottom = 36.dp),
+                .padding(start = 56.dp, end = 56.dp, top = 92.dp, bottom = 36.dp),
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Box(Modifier.size(34.dp), contentAlignment = Alignment.Center) { PlayIcon(playing = player.playing, size = 26) }
-                Spacer(Modifier.width(18.dp))
+                Spacer(Modifier.width(20.dp))
                 ProgressBar(player, Modifier.weight(1f))
-                Spacer(Modifier.width(18.dp))
+                Spacer(Modifier.width(20.dp))
                 val shown = player.scrubTarget ?: player.position
                 Text(
                     if (player.duration > 0) "-" + playerTime(player.duration - shown) else playerTime(shown),
@@ -468,8 +468,8 @@ private fun Controls(player: TvPlayer) {
                     fontWeight = FontWeight.Medium,
                 )
             }
-            Spacer(Modifier.height(22.dp))
-            Row(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+            Spacer(Modifier.height(24.dp))
+            Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
                 PlayerButton(tr("Audio & Subtitles"), focused = player.focus == TvPlayer.Focus.Buttons && player.button == 0)
                 PlayerButton(tr("Speed (%1\$s)", speedText(player.speed)), focused = player.focus == TvPlayer.Focus.Buttons && player.button == 1)
             }
@@ -504,9 +504,9 @@ private fun ProgressBar(player: TvPlayer, modifier: Modifier) {
                     playerTime(target),
                     color = Color.White,
                     fontSize = 20.sp,
-                    fontWeight = FontWeight.Bold,
+                    fontWeight = FontWeight.SemiBold,
                     modifier = Modifier.offset(x = (maxWidth * played - 34.dp).coerceIn(0.dp, maxWidth - 68.dp), y = (-38).dp)
-                        .clip(RoundedCornerShape(8.dp)).background(Color(0xCC000000)).padding(horizontal = 10.dp, vertical = 4.dp),
+                        .clip(RoundedCornerShape(8.dp)).background(Color(0xCC000000)).padding(horizontal = 12.dp, vertical = 4.dp),
                 )
             }
         }
@@ -519,17 +519,17 @@ private fun PlayerButton(label: String, focused: Boolean) {
         label,
         color = if (focused) Color.Black else Color(0xCCFFFFFF),
         fontSize = 18.sp,
-        fontWeight = if (focused) FontWeight.Bold else FontWeight.Medium,
+        fontWeight = if (focused) FontWeight.SemiBold else FontWeight.Medium,
         modifier = Modifier.clip(RoundedCornerShape(6.dp)).background(if (focused) Color.White else Color.Transparent)
-            .padding(horizontal = 18.dp, vertical = 10.dp),
+            .padding(horizontal = 20.dp, vertical = 12.dp),
     )
 }
 
 /** Audio on the left, subtitles on the right, over the dimmed video. */
 @Composable
 private fun TracksPanel(player: TvPlayer) {
-    Box(Modifier.fillMaxSize().background(Color(0xE6000000)).padding(horizontal = 120.dp, vertical = 70.dp)) {
-        Row(horizontalArrangement = Arrangement.spacedBy(90.dp)) {
+    Box(Modifier.fillMaxSize().background(Color(0xE6000000)).padding(horizontal = 120.dp, vertical = 72.dp)) {
+        Row(horizontalArrangement = Arrangement.spacedBy(92.dp)) {
             TrackColumn(tr("Audio"), player.audio().ifEmpty { listOf(TrackChoice("-", tr("Original"), true)) }, focusedRow = if (player.column == 0) player.row else -1)
             TrackColumn(tr("Subtitles"), player.subtitles(), focusedRow = if (player.column == 1) player.row else -1)
         }
@@ -540,8 +540,8 @@ private fun TracksPanel(player: TvPlayer) {
 @Composable
 private fun TrackColumn(title: String, items: List<TrackChoice>, focusedRow: Int) {
     Column(Modifier.width(340.dp)) {
-        Text(title, color = Color.White, fontSize = 30.sp, fontWeight = FontWeight.Bold)
-        Spacer(Modifier.height(18.dp))
+        Text(title, color = Color.White, fontSize = 30.sp, fontWeight = FontWeight.SemiBold)
+        Spacer(Modifier.height(20.dp))
         items.take(9).forEachIndexed { i, t -> ChoiceLine(t.label, t.selected, i == focusedRow) }
     }
 }
@@ -549,7 +549,7 @@ private fun TrackColumn(title: String, items: List<TrackChoice>, focusedRow: Int
 @Composable
 private fun ChoiceLine(label: String, selected: Boolean, focused: Boolean) {
     Row(
-        Modifier.padding(vertical = 3.dp).clip(RoundedCornerShape(6.dp)).background(if (focused) Color(0x33FFFFFF) else Color.Transparent)
+        Modifier.padding(vertical = 4.dp).clip(RoundedCornerShape(6.dp)).background(if (focused) Color(0x33FFFFFF) else Color.Transparent)
             .padding(horizontal = 12.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -558,7 +558,7 @@ private fun ChoiceLine(label: String, selected: Boolean, focused: Boolean) {
             label,
             color = if (focused || selected) Color.White else Color(0xB3FFFFFF),
             fontSize = 21.sp,
-            fontWeight = if (focused) FontWeight.Bold else FontWeight.Normal,
+            fontWeight = if (focused) FontWeight.SemiBold else FontWeight.Normal,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
         )
@@ -567,10 +567,10 @@ private fun ChoiceLine(label: String, selected: Boolean, focused: Boolean) {
 
 @Composable
 private fun SpeedPanel(player: TvPlayer) {
-    Box(Modifier.fillMaxSize().background(Color(0xE6000000)).padding(horizontal = 120.dp, vertical = 70.dp)) {
+    Box(Modifier.fillMaxSize().background(Color(0xE6000000)).padding(horizontal = 120.dp, vertical = 72.dp)) {
         Column(Modifier.width(340.dp)) {
-            Text(tr("Playback speed"), color = Color.White, fontSize = 30.sp, fontWeight = FontWeight.Bold)
-            Spacer(Modifier.height(18.dp))
+            Text(tr("Playback speed"), color = Color.White, fontSize = 30.sp, fontWeight = FontWeight.SemiBold)
+            Spacer(Modifier.height(20.dp))
             PlayerSpeeds.forEachIndexed { i, s ->
                 ChoiceLine(speedText(s) + if (s == 1f) tr(" (normal)") else "", player.speed == s, i == player.row)
             }

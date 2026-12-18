@@ -273,7 +273,7 @@ private val GoalText = Color(0xFF8CE99A)
 @Composable
 private fun MomentFixtures(m: FootballMoment, f: Fixtures, now: Instant, compact: Boolean) {
     val match = listOfNotNull(f.last, f.next).firstOrNull { it.id == m.match.id } ?: m.match
-    Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
         CardLabel(
             when (m.kind) {
                 MomentKind.Goal -> if (compact) tr("Goal") else tr("Goal · ") + shortCompetition(match.competition)
@@ -330,12 +330,12 @@ private val ConfettiColors = listOf(Color(0xFF51CF66), Color.White, Color(0xFFFF
 private fun TeamFixtures(f: Fixtures, phase: MatchPhase, now: Instant, compact: Boolean) {
     val live = listOfNotNull(f.last, f.next).firstOrNull { it.isLive(now) }
     val upcoming = f.next?.takeIf { it != live }
-    Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
         when {
             live != null -> {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     LiveDot()
-                    Spacer(Modifier.width(6.dp))
+                    Spacer(Modifier.width(8.dp))
                     CardLabel(tr("Live · ") + shortCompetition(live.competition), color = Color(0xFFFF8A9B), shorter = listOf(tr("Live")))
                 }
                 Teams(live, compact, showScore = true)
@@ -360,7 +360,7 @@ private fun TeamFixtures(f: Fixtures, phase: MatchPhase, now: Instant, compact: 
                 CardLabel(if (f.team.isAlgeria) tr("Les Fennecs") else f.team.name)
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Crest(Side(f.team.id, f.team.name, f.team.badge), 26.dp)
-                    Spacer(Modifier.width(10.dp))
+                    Spacer(Modifier.width(12.dp))
                     FitText(
                         when {
                             f.fetchedAt != Instant.EPOCH -> tr("No match scheduled yet")
@@ -399,7 +399,7 @@ private fun MatchDayCountdown(match: Match, now: Instant, compact: Boolean) {
     val time = if (h > 0) String.format(Locale.ROOT, "%d:%02d:%02d", h, m, sec) else String.format(Locale.ROOT, "%d:%02d", m, sec)
     Row(verticalAlignment = Alignment.CenterVertically) {
         Box(Modifier.size(7.dp).background(Color(0xFF8CE99A), CircleShape))
-        Spacer(Modifier.width(6.dp))
+        Spacer(Modifier.width(8.dp))
         CardLabel(if (compact) tr("Kick-off in") else tr("Match day · kick-off in"), color = Color(0xFF8CE99A))
     }
     Text(
@@ -438,9 +438,9 @@ private fun Teams(match: Match, compact: Boolean, showScore: Boolean) {
         FitText(home, style = style, shorter = listOf(shortCode(match.home.name)), modifier = Modifier.weight(1f, fill = false))
         Spacer(Modifier.width(gap))
         if (showScore && match.homeScore != null && match.awayScore != null) {
-            FlipNumber(match.homeScore, style.copy(color = Palette.TextTertiary, fontWeight = FontWeight(700)))
-            Text("–", style = style.copy(color = Palette.TextTertiary, fontWeight = FontWeight(700)))
-            FlipNumber(match.awayScore, style.copy(color = Palette.TextTertiary, fontWeight = FontWeight(700)))
+            FlipNumber(match.homeScore, style.copy(color = Palette.TextTertiary, fontWeight = FontWeight(600)))
+            Text("–", style = style.copy(color = Palette.TextTertiary, fontWeight = FontWeight(600)))
+            FlipNumber(match.awayScore, style.copy(color = Palette.TextTertiary, fontWeight = FontWeight(600)))
         } else {
             Text("v", style = style.copy(color = Palette.TextTertiary, fontWeight = FontWeight(500)))
         }
@@ -478,9 +478,9 @@ private fun LastResult(match: Match, compact: Boolean, modifier: Modifier = Modi
             Modifier.size(18.dp).clip(RoundedCornerShape(6.dp)).background(color.copy(alpha = 0.9f)),
             contentAlignment = Alignment.Center,
         ) {
-            Text(outcomeLetter(outcome), style = lineStyle(11.sp, Palette.Ink, 800))
+            Text(outcomeLetter(outcome), style = lineStyle(11.sp, Palette.Ink, 600))
         }
-        Spacer(Modifier.width(7.dp))
+        Spacer(Modifier.width(8.dp))
         val opponent = if (compact) shortCode(match.opponent.name) else match.opponent.name
         FitText(
             (if (compact) "" else tr("Last  ")) + ltr("${match.ourScore}–${match.opponentScore} v ${opponent}"),
@@ -533,7 +533,7 @@ fun Crest(side: Side, size: Dp) {
                     Modifier.size(size).background(Color(0x33FFFFFF), CircleShape).border(1.dp, Color(0x40FFFFFF), CircleShape),
                     contentAlignment = Alignment.Center,
                 ) {
-                    Text(side.name.take(1).uppercase(), style = lineStyle(12.sp, Palette.TextPrimary, 700))
+                    Text(side.name.take(1).uppercase(), style = lineStyle(12.sp, Palette.TextPrimary, 600))
                 }
             }
         }

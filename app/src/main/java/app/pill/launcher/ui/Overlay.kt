@@ -118,7 +118,7 @@ fun OverlayPage(
                                     .reveal(0)
                                     .shadow(32.dp, PageShape)
                                     .glass(PageShape)
-                                    .padding(horizontal = 30.dp, vertical = 24.dp)
+                                    .padding(horizontal = 32.dp, vertical = 24.dp)
                             } else {
                                 Modifier
                             },
@@ -131,12 +131,12 @@ fun OverlayPage(
     }
 }
 
-/** A small caps heading inside a page, like the cards' labels. */
+/** A small heading inside a page, like the cards' labels. */
 @Composable
 fun PageLabel(text: String, modifier: Modifier = Modifier, color: Color = Palette.TextTertiary) {
     Text(
-        text.uppercase(),
-        style = TextStyle(fontFamily = Flex, color = color, fontSize = 12.sp, fontWeight = FontWeight(650), letterSpacing = tracking(1.3f)),
+        text,
+        style = TextStyle(fontFamily = Flex, color = color, fontSize = 14.sp, fontWeight = FontWeight(560)),
         maxLines = 1,
         overflow = TextOverflow.Ellipsis,
         modifier = modifier,

@@ -140,7 +140,7 @@ fun PrayerPage(
                     )
                     Spacer(Modifier.weight(1f))
                 } else {
-                    Spacer(Modifier.height(10.dp))
+                    Spacer(Modifier.height(12.dp))
                     Text(
                         next.prayer.title,
                         style = TextStyle(fontFamily = FlexDisplay, color = Palette.TextPrimary, fontSize = TypeScale.Hero, fontWeight = FontWeight(260)),
@@ -149,7 +149,7 @@ fun PrayerPage(
                     Row(verticalAlignment = Alignment.Bottom) {
                         Text(next.at.format(clock), color = Palette.TextPrimary, fontSize = TypeScale.Title, fontWeight = FontWeight(400), maxLines = 1)
                         Spacer(Modifier.width(12.dp))
-                        Text(untilText(next.at, now), color = PrayerGreen, fontSize = 18.sp, fontWeight = FontWeight(600), maxLines = 1, modifier = Modifier.padding(bottom = 5.dp))
+                        Text(untilText(next.at, now), color = PrayerGreen, fontSize = 18.sp, fontWeight = FontWeight(600), maxLines = 1, modifier = Modifier.padding(bottom = 4.dp))
                     }
                     times.iqama[next.prayer]?.let { iq ->
                         Text(tr("Iqama ") + iq.format(clock), color = Palette.TextSecondary, fontSize = 15.sp, maxLines = 1, modifier = Modifier.padding(top = 4.dp))
@@ -207,7 +207,7 @@ private val IqamaWidth = 86.dp
 @Composable
 private fun TimeRow(name: String, time: String, iqama: String?, current: Boolean, bright: Boolean = current) {
     val color = if (bright) Palette.TextPrimary else Palette.TextSecondary
-    Row(Modifier.fillMaxWidth().padding(top = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+    Row(Modifier.fillMaxWidth().padding(top = 12.dp), verticalAlignment = Alignment.CenterVertically) {
         Box(Modifier.width(14.dp), contentAlignment = Alignment.Center) {
             if (current) Box(Modifier.size(7.dp).background(PrayerGreen, CircleShape))
         }
