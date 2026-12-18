@@ -4,6 +4,7 @@
 *   **Status:** Draft
 *   **Date:** 2026-12-18
 *   **Predecessor:** [polish-brief.md](polish-brief.md)
+*   **Pictures:** before and after screenshots for each change are on the review page (https://claude.ai/artifact/WCfd35TGEdU65tJMKou7kC)
 
 --------------------------------------------------------------------------------
 
