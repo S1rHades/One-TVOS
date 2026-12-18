@@ -451,13 +451,13 @@ Two pull requests, in this order. Paths are from the repository root.
 
 ### Release 4.9: the TV screens (goals T1 to T5)
 
-#### 1. `app/src/main/java/app/pill/launcher/ui/LauncherScreen.kt` (Modify)
+#### 1. `app/src/main/java/app/pill/launcher/ui/LauncherScreen.kt`, `ui/LauncherParts.kt` (Modify)
 
 *   **Type / Scope:** home screen state and menus.
 *   **Proposed Changes:**
     *   `var moving: String?` becomes `var moving: Moving?` with
         `sealed interface Moving { data class App(val pkg: String); data class Widget(val kind: WidgetKind) }`,
-        declared in this file next to `WidgetMenuRequest`.
+        declared in `LauncherParts.kt` next to `WidgetMenuRequest`.
     *   The pins guard (`if (moving != null && moving !in pins)`) checks only
         `Moving.App`; a new guard drops a `Moving.Widget` whose kind left
         `settings.widgets`.
