@@ -140,8 +140,14 @@ widget menu (`LauncherScreen.kt`, the `MenuCard` built from `widgetMenu`) adds
 *   While a widget moves, the hold-to-jump keys stay off, as they do for a
     moving favourite (`LauncherScreen.kt` checks `moving != null`).
 
-> **Decision for the author (T1 state).** Where the "what is moving" state
-> lives is open; see the question asked with this section.
+**Decided by the author: one shared tracker.** `var moving: String?` in
+`LauncherScreen.kt` becomes `var moving: Moving?`, where `Moving` is either
+`App(pkg)` or `Widget(kind)`. One key handler (taken out of `FavoritesRow.kt`
+into a small `Modifier.moveKeys(onStep, onDone)`) serves both rows, so only one
+thing can move at a time and both move the same way. The cost the author
+accepted: the working favourites code changes, so the existing favourites move
+tests (`Screenshots.kt`, the move and pin tests) must pass unchanged before the
+widget side is added.
 
 #### T2. Menus with icons
 
