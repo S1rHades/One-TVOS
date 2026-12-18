@@ -1,10 +1,15 @@
 # Pill Launcher polish: the TV screens first, then the phone page
 
 *   **Author:** S1rHades
-*   **Status:** Draft
+*   **Status:** Approved
 *   **Date:** 2026-12-18
 *   **Predecessor:** [polish-brief.md](polish-brief.md)
 *   **Pictures:** before and after screenshots for each change are on the review page (https://claude.ai/artifact/WCfd35TGEdU65tJMKou7kC)
+
+*   **Against the brief:** the brief limited changes to what the audits found; the
+    author kept T1 to T3 from the navigation plan as well. The brief's open
+    question 2 (phone page build) was answered with the Astryx rebuild, which
+    adds the build step the brief's scope line ruled out.
 
 --------------------------------------------------------------------------------
 
