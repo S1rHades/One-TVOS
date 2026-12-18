@@ -97,7 +97,7 @@ fun PrayerWidget(
             Spacer(Modifier.width(8.dp))
             FitText(
                 ageText(times.fetchedAt, now.toInstant()).lowercase().let { age -> if (times.fromCache) tr("saved %1\$s", age) else age },
-                style = prayerStyle(11.sp, Palette.TextTertiary),
+                style = prayerStyle(13.sp, Palette.TextTertiary),
                 shorter = listOf(ageText(times.fetchedAt, now.toInstant()).lowercase(), ""),
                 modifier = Modifier.weight(1f, fill = false),
             )
@@ -136,7 +136,7 @@ fun PrayerWidget(
                     friday != null -> tr("Friday prayer %1\$s", friday.format(clock))
                     else -> after?.let { (p, t) -> tr("Then %1\$s %2\$s", p.title, t.format(clock)) } ?: lastLine(times)
                 },
-                style = prayerStyle(12.sp, Palette.TextTertiary),
+                style = prayerStyle(13.sp, Palette.TextTertiary),
                 maxLines = 1,
                 shorter = listOfNotNull(
                     when {
@@ -182,7 +182,7 @@ private fun PrayerStrip(times: PrayerTimes, next: NextPrayer?, clock: DateTimeFo
                     }
                     Text(
                         shortTitle(prayer),
-                        style = TextStyle(fontFamily = Flex, color = if (current) Palette.TextPrimary else Palette.TextTertiary, fontSize = 12.sp, fontWeight = FontWeight(560)),
+                        style = TextStyle(fontFamily = Flex, color = if (current) Palette.TextPrimary else Palette.TextTertiary, fontSize = 13.sp, fontWeight = FontWeight(560)),
                         maxLines = 1,
                     )
                 }

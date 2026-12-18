@@ -114,13 +114,15 @@ internal fun SettingRow(
     subtitleLines: Int = 2,
     /** Less room above and below: the category list, so all six fit without scrolling. */
     dense: Boolean = false,
+    /** The category whose page is open beside the list: a quiet fill, so you can see where you are. */
+    selected: Boolean = false,
     trailing: @Composable (focused: Boolean) -> Unit,
 ) {
     val interaction = remember { MutableInteractionSource() }
     val hovered by interaction.collectIsHoveredAsState()
     var focused by remember { mutableStateOf(false) }
     val active = (focused || hovered) && enabled
-    val bg by animateColorAsState(if (active) Palette.Focus else Color.Transparent, tween(160), label = "rowBg")
+    val bg by animateColorAsState(if (active) Palette.Focus else if (selected) Palette.TextPrimary.copy(alpha = 0.12f) else Color.Transparent, tween(160), label = "rowBg")
     val scale by animateFloatAsState(if (active) 1.02f else 1f, label = "rowScale")
     val textColor by animateColorAsState(if (active) Palette.Ink else Palette.TextPrimary, tween(160), label = "rowText")
 

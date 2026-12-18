@@ -138,7 +138,7 @@ private fun HeadlineRow(item: PickedHeadline, selected: Boolean, onFocus: () -> 
             Spacer(Modifier.height(4.dp))
             Text(
                 listOfNotNull(h.source.title, h.published?.let { ageText(it) }).joinToString(" · "),
-                color = fg.copy(alpha = 0.7f), fontSize = 12.sp, maxLines = 1,
+                color = fg.copy(alpha = 0.7f), fontSize = 13.sp, maxLines = 1,
             )
         }
     }

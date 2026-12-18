@@ -35,6 +35,19 @@ class DataTest {
 
     private val utc = ZoneId.of("UTC")
 
+    /** Readable from the sofa: no text on the TV under 13 sp. */
+    @Test
+    fun textFloor() {
+        // Any size written in sp (0.sp is letter spacing, not a size)
+        val small = Regex("""(?<![\d.])()(\d+(\.\d+)?)\.sp""")
+        val found = File("src/main/java/app/pill/launcher/ui").listFiles()!!.sortedBy { it.name }.flatMap { f ->
+            f.readLines().withIndex().flatMap { (i, line) ->
+                small.findAll(line).filter { it.groupValues[2].toDouble().let { v -> v > 0 && v < 13 } }.map { "${f.name}:${i + 1} ${it.value}" }.toList()
+            }
+        }
+        assertTrue("Text under 13 sp: $found", found.isEmpty())
+    }
+
     // ---- Football ----------------------------------------------------------------------
 
     @Test

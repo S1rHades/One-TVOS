@@ -222,7 +222,7 @@ private fun CountBox(n: Long, unit: String) {
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Text("$n", style = TextStyle(fontFamily = FlexDisplay, color = Palette.TextPrimary, fontSize = 26.sp, fontWeight = FontWeight(300)), maxLines = 1)
-        Text(unit, color = Palette.TextSecondary, fontSize = 12.sp, maxLines = 1)
+        Text(unit, color = Palette.TextSecondary, fontSize = 13.sp, maxLines = 1)
     }
 }
 

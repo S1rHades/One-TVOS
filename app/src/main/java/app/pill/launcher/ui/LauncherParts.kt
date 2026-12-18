@@ -260,6 +260,12 @@ internal class MenuRequest(val app: AppEntry, val okHeld: Boolean, val fromFavor
 
 internal class WidgetMenuRequest(val kind: WidgetKind, val okHeld: Boolean)
 
+/** What Left and Right are moving along its row: one favourite or one widget, never both. */
+internal sealed interface Moving {
+    data class App(val pkg: String) : Moving
+    data class Widget(val kind: WidgetKind) : Moving
+}
+
 /** Where "Widget settings" in a widget's menu goes: its own page where it has one. */
 internal fun widgetSettingsPage(kind: WidgetKind): SettingsPage = when (kind) {
     WidgetKind.Weather -> SettingsPage.WeatherPlace

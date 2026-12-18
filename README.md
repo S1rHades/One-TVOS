@@ -74,7 +74,7 @@ Press **Down** from Favorites for every app as a card in its own colour; a line 
     <td width="50%"><img src="docs/screenshots/all-apps-video.png" alt="All apps filtered to Video: the Video chip selected and only the video apps' cards below"><br><sub><b>Chips</b>: only the video, music or game apps.</sub></td>
   </tr>
   <tr>
-    <td width="50%"><img src="docs/screenshots/menu.png" alt="The app menu for Maps over the dimmed home screen: Add to Favorites, App info and Uninstall"><br><sub><b>App menu</b>: hold OK on any app to pin it, move it, see its info or uninstall it.</sub></td>
+    <td width="50%"><img src="docs/screenshots/menu.png" alt="The app menu for Maps over the dimmed home screen: Add to Favorites, App info and Uninstall, each with a line icon, Uninstall set apart below a hairline"><br><sub><b>App menu</b>: hold OK on any app to pin it, move it, see its info or uninstall it. Each choice has its icon; the one that removes something sits apart, at the bottom.</sub></td>
     <td width="50%"><img src="docs/screenshots/pin.png" alt="Maps focused in the All apps grid with a message saying Added Maps to Favorites"><br><sub><b>Pinned</b>: a short confirmation, and the app joins Favorites.</sub></td>
   </tr>
 </table>
@@ -142,7 +142,13 @@ Below are the web shortcuts made so far; **OK** twice on one removes it.
 
 Up to four cards across the top: clock, weather, sunrise & sunset, system info, headlines, football and prayer times. Each card lays out what it has for the room it gets, whether one widget is on or four: every line has fuller and shorter versions, most important first, and the card shows the fullest one that fits. So a single wide weather card reads "Beni Saf · Partly cloudy" with "H 25°   L 16°", and a narrow one "Beni Saf" with "25° / 16°"; a football card shortens "Next · AFCON Qualifier" to "Next" and team names to their codes. Nothing is ever cut with "…": a line that isn't needed goes instead. Switch them on and off and reorder them under **Settings → Widgets**, where the ones that are on sit numbered in their own group, apart from the ones available. **Hold OK** (or press **Menu**) on a card for its own menu: its settings, **Move left** / **Move right**, and **Remove widget**.
 
-<p align="center"><img src="docs/screenshots/widget-menu.png" width="50%" alt="The weather card's menu over the dimmed home screen: Widget settings (location and unit), Move left, Move right and Remove widget"><br><sub><b>A widget's menu</b>: hold OK on the card.</sub></p> With two on, the cards are roomy; with four, they switch to compact layouts.
+<table>
+  <tr>
+    <td width="50%"><img src="docs/screenshots/widget-menu.png" alt="The weather card's menu over the dimmed home screen: Widget settings (location and unit), Move (Left / Right along the widgets) and, below a hairline, Remove widget, each with a line icon"><br><sub><b>A widget's menu</b>: hold OK on the card.</sub></td>
+    <td width="50%"><img src="docs/screenshots/widget-move.png" alt="The weather card moved to the right end of the widget row, with round arrows on its left and right edges"><br><sub><b>Moving a widget</b>: Move, then Left / Right, and OK; the same as a favourite.</sub></td>
+  </tr>
+</table>
+ With two on, the cards are roomy; with four, they switch to compact layouts.
 
 <table>
   <tr>
@@ -237,14 +243,16 @@ Your phone opens a plain page in its browser, with nothing to install: **Send to
 
 ### Settings
 
-**Settings** in the bar opens a floating card with six categories, all on screen at once: **Home screen** (the photos, the favourites row and the idle screen), **Widgets**, **Notifications**, **Files**, **Home & startup**, and **TV & system**. **TV & system** holds the launcher's **Updates**, frees memory, opens the TV's network, display, sound, storage and update screens, and backs up and restores the launcher's settings (see [Backing up your settings](#backing-up-your-settings)). Options few people need, such as the prayer times' API address and the list of trusted phones, wait under an **Advanced** row on their page; OK unfolds them.
+**Settings** in the bar opens a floating card in two panes: six categories on the left, all on screen at once, and beside them the page of the one under the remote, so you can read it before going in. **Right** or **OK** goes into that page, **Back** comes back to its category; the list stays in view the whole time, with the open category shaded. The Widgets pages keep a single column, so the home screen beside them can show the change as you make it. The categories: **Home screen** (the photos, the favourites row and the idle screen), **Widgets**, **Notifications**, **Files**, **Home & startup**, and **TV & system**. **TV & system** holds the launcher's **Updates**, frees memory, opens the TV's network, display, sound, storage and update screens, and backs up and restores the launcher's settings (see [Backing up your settings](#backing-up-your-settings)). Options few people need, such as the prayer times' API address and the list of trusted phones, wait under an **Advanced** row on their page; OK unfolds them.
 
 <table>
   <tr>
-    <td width="50%"><img src="docs/screenshots/settings.png" alt="The settings card on the right: Home screen, Widgets, Notifications, Files, Home and startup, and TV and system, each with its current choice underneath"><br><sub><b>Settings</b>: each row shows its current choice.</sub></td>
+    <td width="50%"><img src="docs/screenshots/settings.png" alt="Settings in two panes: Home screen, Widgets, Notifications, Files, Home and startup, and TV and system on the left, each with its current choice underneath, with Home screen focused and its page beside the list"><br><sub><b>Settings</b>: each category shows its current choice, and its page beside it.</sub></td>
     <td width="50%"><img src="docs/screenshots/settings-system.png" alt="Settings, TV and system: Updates with its status and Language, then Free up memory, Network and Wi-Fi, Display, Sound, Storage and System update"><br><sub><b>TV & system</b>: the launcher's updates, then the TV's own screens.</sub></td>
   </tr>
 </table>
+
+<p align="center"><img src="docs/screenshots/settings-two-pane.png" width="70%" alt="Settings with Notifications focused in the list on the left and its page on the right: Other apps' notifications, then Football, Connection and Prayer times switched on"><br><sub><b>Two panes</b>: Down to Notifications shows its page beside the list; Right goes into it.</sub></p>
 
 ### Languages
 
@@ -311,7 +319,7 @@ On TVs that ignore that command, turning off the stock launcher works too (turn 
 
 The `latest` release is rebuilt automatically every time `main` changes, so installing it again always gets you the newest version.
 
-Every version also keeps its own release, named after it (**Pill Launcher 4.8**, tag `v4.8`, file `pill-launcher-4.8.apk`), so an older version stays downloadable: `https://github.com/S1rHades/One-TVOS/releases/download/v4.8/pill-launcher-4.8.apk`. The newest is titled **Pill Launcher 4.8 (latest)** and holds the same file under its version's name, plus `launcher.apk`, the copy behind the link above that never changes. Releases from 2.5 on are kept; older ones weren't saved.
+Every version also keeps its own release, named after it (**Pill Launcher 4.9**, tag `v4.9`, file `pill-launcher-4.9.apk`), so an older version stays downloadable: `https://github.com/S1rHades/One-TVOS/releases/download/v4.9/pill-launcher-4.9.apk`. The newest is titled **Pill Launcher 4.9 (latest)** and holds the same file under its version's name, plus `launcher.apk`, the copy behind the link above that never changes. Releases from 2.5 on are kept; older ones weren't saved.
 
 ### Backing up your settings
 
@@ -366,8 +374,10 @@ If the launcher won't open, use the TV's own **Settings → Apps → Pill Launch
 | Wake the idle screen | Any key |
 | App menu: pin / unpin, move, app info, uninstall | Hold **OK** for half a second, or press **Menu** (☰) |
 | A widget's menu: its settings, move it, remove it | Hold **OK** on the card, or press **Menu** (☰) |
+| Move a widget along the row | Widget menu → **Move**, then **Left** / **Right**, and **OK** when done |
 | Reorder favourites | App menu → **Move**, then **Left** / **Right**, and **OK** when done (not while they're ordered by use) |
 | Open settings | **Settings** (the gear) in the bar, then **OK** |
+| Open a settings page | **Up** / **Down** to its category (its page shows beside the list), then **Right** or **OK**; **Back** returns to the list |
 | Rename an app | App menu → **Rename…**, then **Save** |
 | Flip through a widget stack | With it focused, **Up** / **Down** |
 | Choose and order a widget stack's widgets | **Settings → Widgets → Widget stack**: OK adds or removes one; hold OK, then **Left** / **Right**, moves it |
@@ -513,7 +523,7 @@ gradle :app:testDebugUnitTest --tests '*Screenshots*'  # re-render docs/screensh
 
 **Text and translations.** The code is written in English: anything shown on screen goes through `tr("…")` (with `%1$s`, `%2$s` for values), and `Translations.kt` gives the French and the Arabic for each English text. A test (`everyTextIsTranslated`) reads the source and fails the build when a text has no translation or a translation has the wrong places for its values, so a new text can't ship in English only. Titles that enums carry (widget names, settings pages) translate when read. Rows that run with the reading direction use `rowStep()` for Left / Right, so they work right to left.
 
-**Builds are automated.** `.github/workflows/build.yml` runs every test and then builds the APK for every pull request and push, so a failing test stops a release; builds of `main` publish a release for the version in `app/build.gradle.kts` (for example `v4.8`) and replace the `latest` release. `.github/workflows/screenshots.yml` re-renders the README screenshots at 1920×1080 and commits them; it runs on pushes that change the app, or from the Actions tab. `.github/scripts/check_readme.py` fails the build when this README falls behind the app: a picture that doesn't exist, a rendered screenshot that isn't shown, a picture left over that nothing renders or shows, a source file missing from Architecture, or a version it doesn't name.
+**Builds are automated.** `.github/workflows/build.yml` runs every test and then builds the APK for every pull request and push, so a failing test stops a release; builds of `main` publish a release for the version in `app/build.gradle.kts` (for example `v4.9`) and replace the `latest` release. `.github/workflows/screenshots.yml` re-renders the README screenshots at 1920×1080 and commits them; it runs on pushes that change the app, or from the Actions tab. `.github/scripts/check_readme.py` fails the build when this README falls behind the app: a picture that doesn't exist, a rendered screenshot that isn't shown, a picture left over that nothing renders or shows, a source file missing from Architecture, or a version it doesn't name.
 
 <details>
 <summary><b>Architecture</b></summary>
@@ -570,7 +580,8 @@ app/src/main/java/app/pill/launcher/
     WeatherWidget.kt     the weather card's content, with drawn condition icons
     PrayerWidget.kt      the prayer card's content: the next prayer, the countdown, the five in a row
     FavoritesRow.kt, AppTile.kt   the favourites row and its icon tiles
-    SearchPanel.kt, SettingsPanel.kt, AppMenu.kt   panels over the home screen
+    SearchPanel.kt, SettingsPanel.kt, AppMenu.kt   panels over the home screen; Settings in two panes
+    MenuIcons.kt         the line icons beside each menu choice
     SettingsParts.kt     what settings pages are built from: groups, rows, switches
     SettingsWidgetPages.kt   Settings → Widgets: football teams, headlines, weather location, prayer times, the stack
     SettingsSystemPages.kt   Settings → Notifications, Files, TV & system and Updates

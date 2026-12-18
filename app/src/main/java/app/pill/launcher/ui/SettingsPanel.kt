@@ -1,5 +1,14 @@
 package app.pill.launcher.ui
 
+import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.ui.focus.focusProperties
+import androidx.compose.foundation.focusGroup
+import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.input.key.onPreviewKeyEvent
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.type
+import androidx.compose.ui.ExperimentalComposeUiApi
 import app.pill.launcher.tr
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.FastOutSlowInEasing
@@ -89,7 +98,7 @@ private val PanelShape = RoundedCornerShape(28.dp)
  * D-pad focus stays inside it. Back (the dialog's dismiss request) slides it out
  * before it is removed.
  */
-@OptIn(ExperimentalFoundationApi::class)
+@OptIn(ExperimentalFoundationApi::class, ExperimentalComposeUiApi::class)
 @Composable
 fun SettingsPanel(
     settings: LauncherSettings,
@@ -161,6 +170,8 @@ fun SettingsPanel(
     // null: the list of categories; otherwise that category's page
     var page by remember { mutableStateOf(startPage) }
     var lastPage by remember { mutableStateOf(SettingsPage.HomeScreen) }
+    // The category under the remote in the list: its page shows beside the list before it's opened
+    var listFocus by remember { mutableStateOf(startPage?.root ?: SettingsPage.HomeScreen) }
     val pageFirst = remember { FocusRequester() }
     val categoryFocus = remember { SettingsPage.entries.associateWith { FocusRequester() } }
     // On the Widgets page: a row turned on or off moves between the two groups, and focus goes with it
@@ -188,6 +199,9 @@ fun SettingsPanel(
     }
     // On the Widgets pages the home screen is the preview, so it isn't dimmed
     val customizing = page?.root == SettingsPage.Widgets
+    // The list and a page side by side, except on the Widgets pages, where the home screen is the preview
+    val twoPane = !customizing
+    val panelWidth by animateDpAsState(if (twoPane) 820.dp else 440.dp, tween(SETTINGS_PANEL_MS, easing = FastOutSlowInEasing), label = "panelWidth")
     LaunchedEffect(customizing) { onCustomizing(customizing) }
     LaunchedEffect(page) {
         // Getting started's widgets step is done once the page has been seen
@@ -245,7 +259,7 @@ fun SettingsPanel(
                 Column(
                     Modifier
                         .padding(top = NavRoom, bottom = 16.dp, start = 24.dp, end = 24.dp)
-                        .width(440.dp)
+                        .width(panelWidth)
                         .fillMaxHeight()
                         .shadow(32.dp, PanelShape)
                         .glass(PanelShape)
@@ -272,15 +286,18 @@ fun SettingsPanel(
                     Spacer(Modifier.height(20.dp))
 
                     // The category list, or one category's page sliding in over it
+                    val pages: @Composable (SettingsPage?, Modifier) -> Unit = { target, pagesModifier ->
                     AnimatedContent(
-                        targetState = page,
+                        targetState = target,
                         transitionSpec = {
+                            // Only looking down the list: the page beside it changes with a fade, not a slide
+                            if (page == null && targetState != null) return@AnimatedContent fadeIn(tween(PageIn, delayMillis = PageOut)) togetherWith fadeOut(tween(PageOut))
                             val forward = targetState != null
                             // The old page has gone before the new one shows, so their rows never lie over each other
                             (slideInHorizontally(tween(PageSlide, easing = FastOutSlowInEasing)) { if (forward) it / 4 else -it / 4 } + fadeIn(tween(PageIn, delayMillis = PageOut))) togetherWith
                                 (slideOutHorizontally(tween(PageSlide, easing = FastOutSlowInEasing)) { if (forward) -it / 4 else it / 4 } + fadeOut(tween(PageOut)))
                         },
-                        modifier = Modifier.weight(1f),
+                        modifier = pagesModifier,
                         label = "settingsPage",
                     ) { shown ->
                         val scroll = rememberScrollState()
@@ -297,7 +314,16 @@ fun SettingsPanel(
                                             dense = true,
                                             subtitleLines = 1,
                                             onClick = { page = category },
-                                            modifier = Modifier.focusRequester(categoryFocus.getValue(category)),
+                                            selected = page?.root == category,
+                                            modifier = Modifier
+                                                .focusRequester(categoryFocus.getValue(category))
+                                                .onFocusChanged { if (it.isFocused) listFocus = category }
+                                                // Right opens it too, towards the page beside the list
+                                                .onPreviewKeyEvent { e ->
+                                                    if (!twoPane || e.key != Key.DirectionRight || page != null) return@onPreviewKeyEvent false
+                                                    if (e.type == KeyEventType.KeyDown) page = category
+                                                    true
+                                                },
                                         ) { focused -> Chevron(focused) }
                                     }
                                 }
@@ -614,6 +640,18 @@ fun SettingsPanel(
                             }
                         }
                         }
+                    }
+                    }
+                    if (twoPane) {
+                        Row(Modifier.weight(1f)) {
+                            // While a page is open, the arrows stay on it; Back returns to the list
+                            pages(null, Modifier.width(300.dp).fillMaxHeight().then(if (page != null) Modifier.focusProperties { enter = { FocusRequester.Cancel } } else Modifier).focusGroup())
+                            Spacer(Modifier.width(24.dp))
+                            // Until it's opened, the page beside the list is to look at: focus arriving there goes to its category
+                            pages(page ?: listFocus, Modifier.weight(1f).fillMaxHeight().then(if (page == null) Modifier.focusProperties { enter = { categoryFocus.getValue(listFocus) } } else Modifier).focusGroup())
+                        }
+                    } else {
+                        pages(page, Modifier.weight(1f))
                     }
 
                     Footer()

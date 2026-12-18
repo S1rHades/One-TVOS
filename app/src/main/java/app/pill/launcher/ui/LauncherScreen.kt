@@ -276,7 +276,7 @@ fun LauncherScreen(
     var menu by remember { mutableStateOf<MenuRequest?>(null) }
     // A widget's own menu (hold OK or Menu on its card)
     var widgetMenu by remember { mutableStateOf<WidgetMenuRequest?>(null) }
-    var moving by remember { mutableStateOf<String?>(null) }
+    var moving by remember { mutableStateOf<Moving?>(null) }
     var renaming by remember { mutableStateOf<AppEntry?>(null) }
     // Settings → Widgets is open: the home screen steps aside to the left as a live preview
     var customizing by remember { mutableStateOf(false) }
@@ -338,14 +338,18 @@ fun LauncherScreen(
     }
 
     LaunchedEffect(moving, pins) {
-        val pkg = moving ?: return@LaunchedEffect
+        val pkg = (moving as? Moving.App)?.pkg ?: return@LaunchedEffect
         repeat(10) {
             withFrameNanos { }
             if (runCatching { favoriteFocus[pkg]?.requestFocus() }.isSuccess) return@LaunchedEffect
         }
     }
-    // A moved favourite that's unpinned or uninstalled ends the move
-    if (moving != null && moving !in pins) moving = null
+    // A moved favourite that's unpinned or uninstalled ends the move, as does a moved widget turned off
+    when (val m = moving) {
+        is Moving.App -> if (m.pkg !in pins) moving = null
+        is Moving.Widget -> if (m.kind !in settings.widgets) moving = null
+        null -> Unit
+    }
 
     val scroll = rememberScrollState()
     val customize by animateFloatAsState(if (customizing) 1f else 0f, tween(Motion.Page, easing = Motion.EnterEasing), label = "customize")
@@ -818,6 +822,14 @@ fun LauncherScreen(
                                             true
                                         }
                                         .focusGroup()
+                                        .then(
+                                            (moving as? Moving.Widget)?.let { m ->
+                                                Modifier.moveKeys(
+                                                    onStep = { by -> onSettingsChange(settings.copy(widgets = settings.widgets.moved(m.kind, by))) },
+                                                    onDone = { moving = null; toast = Toast(tr("Done")) },
+                                                )
+                                            } ?: Modifier,
+                                        )
                                         .idlePresentation(focus = { idleFocus }, shift = { idleShift.value }),
                                     onOpenClock = { clockOpen = true },
                                     onOpenWeather = { forecastOpen = true },
@@ -828,6 +840,7 @@ fun LauncherScreen(
                                     hasMosque = settings.mosque.isNotBlank(),
                                     onOpenPrayers = { prayersOpen = true },
                                     onWidgetMenu = { kind, held -> widgetMenu = WidgetMenuRequest(kind, held) },
+                                    moving = (moving as? Moving.Widget)?.kind,
                                     stack = settings.stackShown(),
                                     stackPreview = stackPreview,
                                     moment = moment.takeIf { !idle },
@@ -979,7 +992,7 @@ fun LauncherScreen(
                                         onFocus = { lastFavorite = it.pkg },
                                         onOpen = onOpen,
                                         onMenu = { app, held -> menu = MenuRequest(app, held, fromFavorites = true) },
-                                        moving = moving,
+                                        moving = (moving as? Moving.App)?.pkg,
                                         onMove = onMovePin,
                                         onMoveDone = {
                                             moving = null
@@ -1142,16 +1155,15 @@ fun LauncherScreen(
                     okHeld = request.okHeld,
                     header = { Text(kind.title, color = Palette.TextPrimary, fontSize = 22.sp, fontWeight = FontWeight.SemiBold, maxLines = 1) },
                     choices = buildList {
-                        add(MenuChoice(tr("Widget settings"), widgetSettingsHint(kind)) {
+                        add(MenuChoice(tr("Widget settings"), widgetSettingsHint(kind), icon = SlidersIcon) {
                             settingsStart = widgetSettingsPage(kind)
                             panelOpen = true
                         })
-                        // Left and right as they are on screen: the row runs the other way where text runs right to left
-                        val toLeft = rowStep(-1)
-                        val toRight = rowStep(1)
-                        if (at >= 0 && at + toLeft in settings.widgets.indices) add(MenuChoice(tr("Move left")) { onSettingsChange(settings.copy(widgets = settings.widgets.moved(kind, toLeft))) })
-                        if (at >= 0 && at + toRight in settings.widgets.indices) add(MenuChoice(tr("Move right")) { onSettingsChange(settings.copy(widgets = settings.widgets.moved(kind, toRight))) })
-                        add(MenuChoice(tr("Remove widget"), tr("Settings → Widgets turns it back on"), warning = true) {
+                        if (at >= 0 && settings.widgets.size > 1) add(MenuChoice(tr("Move"), tr("Left / Right along the widgets"), icon = MoveIcon) {
+                            moving = Moving.Widget(kind)
+                            toast = Toast(tr("Left / Right to move %1\$s · OK when done", kind.title))
+                        })
+                        add(MenuChoice(tr("Remove widget"), tr("Settings → Widgets turns it back on"), warning = true, icon = TrashIcon) {
                             onSettingsChange(settings.copy(widgets = settings.widgets - kind))
                         })
                     },
@@ -1170,7 +1182,7 @@ fun LauncherScreen(
                             MenuAction.TogglePin -> togglePin(app, fromFavorites = request.fromFavorites)
                             MenuAction.Move -> {
                                 searchOpen = false
-                                moving = app.pkg
+                                moving = Moving.App(app.pkg)
                                 toast = Toast(tr("Left / Right to move %1\$s · OK when done", app.label))
                             }
                             MenuAction.Rename -> renaming = app

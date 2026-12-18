@@ -235,7 +235,7 @@ fun InternetPage(onOpenNetworkSettings: () -> Unit, onDismiss: () -> Unit) {
                         color = Palette.TextTertiary, fontSize = 13.sp, maxLines = 1,
                     )
                 }
-                Text(tr("Measured with Cloudflare's speed test"), color = Palette.TextTertiary, fontSize = 12.sp, maxLines = 1, modifier = Modifier.padding(top = 2.dp))
+                Text(tr("Measured with Cloudflare's speed test"), color = Palette.TextTertiary, fontSize = 13.sp, maxLines = 1, modifier = Modifier.padding(top = 2.dp))
             }
         }
     }

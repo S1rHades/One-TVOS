@@ -29,6 +29,7 @@ import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsHoveredAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.ui.zIndex
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
@@ -166,6 +167,8 @@ fun WidgetRow(
     onOpenPrayers: (() -> Unit)? = null,
     /** Holding OK (or Menu) on a card: its menu, told whether OK is still down. */
     onWidgetMenu: ((WidgetKind, okHeld: Boolean) -> Unit)? = null,
+    /** The widget being moved, if any: it shows the move arrows. */
+    moving: WidgetKind? = null,
 ) {
     val content = WidgetContent(
         weather, weatherError, mode, football, matchDay, headlines, headlinesStatus, animate,
@@ -208,8 +211,12 @@ fun WidgetRow(
                         fadeOutSpec = tween(220),
                     )
                     .width(animateDpAsState(natural(kind, compact) * share, tween(450, easing = FastOutSlowInEasing), label = "widgetWidth").value)
-                if (kind == WidgetKind.Stack) StackCard(stack, stackPreview, content, compact, item)
-                else content.Card(kind, compact, item)
+                Box(item.zIndex(if (kind == moving) 2f else 0f)) {
+                    val card = Modifier.fillMaxWidth()
+                    if (kind == WidgetKind.Stack) StackCard(stack, stackPreview, content, compact, card)
+                    else content.Card(kind, compact, card)
+                    if (kind == moving) MoveArrows(Modifier.matchParentSize())
+                }
                 }
             }
         }
@@ -460,7 +467,7 @@ private fun HeadlinesCard(picked: List<PickedHeadline>, status: String?, compact
                             shown.headline.published?.let { ageText(it) },
                             if (!compact && picked.size > 1) tr("%1\$s of %2\$s", picked.indexOf(shown) + 1, picked.size) else null,
                         ).joinToString(" · "),
-                        style = lineStyle(12.sp, Palette.TextTertiary),
+                        style = lineStyle(13.sp, Palette.TextTertiary),
                         shorter = listOfNotNull(shown.headline.published?.let { ageText(it) }, ""),
                     )
                 }

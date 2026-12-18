@@ -37,6 +37,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
@@ -93,18 +94,18 @@ fun AppMenu(
             Text(app.label, color = Palette.TextPrimary, fontSize = 22.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
         },
         choices = buildList {
-            add(MenuChoice(if (pinned) tr("Remove from Favorites") else tr("Add to Favorites")) { onAction(MenuAction.TogglePin) })
-            if (pinned && movable) add(MenuChoice(tr("Move"), tr("Left / Right along Favorites")) { onAction(MenuAction.Move) })
-            add(MenuChoice(tr("Rename…"), app.originalLabel?.let { tr("Its own name: %1\$s", it) }) { onAction(MenuAction.Rename) })
-            if (!app.isWeb) add(MenuChoice(tr("App info"), tr("In the TV's settings")) { onAction(MenuAction.AppInfo) })
-            if (app.removable) add(MenuChoice(if (app.isWeb) tr("Remove shortcut") else tr("Uninstall"), warning = true) { onAction(MenuAction.Uninstall) })
+            add(MenuChoice(if (pinned) tr("Remove from Favorites") else tr("Add to Favorites"), icon = StarIcon) { onAction(MenuAction.TogglePin) })
+            if (pinned && movable) add(MenuChoice(tr("Move"), tr("Left / Right along Favorites"), icon = MoveIcon) { onAction(MenuAction.Move) })
+            add(MenuChoice(tr("Rename…"), app.originalLabel?.let { tr("Its own name: %1\$s", it) }, icon = PencilIcon) { onAction(MenuAction.Rename) })
+            if (!app.isWeb) add(MenuChoice(tr("App info"), tr("In the TV's settings"), icon = InfoIcon) { onAction(MenuAction.AppInfo) })
+            if (app.removable) add(MenuChoice(if (app.isWeb) tr("Remove shortcut") else tr("Uninstall"), warning = true, icon = TrashIcon) { onAction(MenuAction.Uninstall) })
         },
         onDismiss = onDismiss,
     )
 }
 
 /** One line of a [MenuCard]: what it says, a grey hint under it, and what it does once the menu has gone. */
-class MenuChoice(val title: String, val hint: String? = null, val warning: Boolean = false, val act: () -> Unit)
+class MenuChoice(val title: String, val hint: String? = null, val warning: Boolean = false, val icon: MenuIcon? = null, val act: () -> Unit)
 
 /**
  * A small glass menu in the middle of the screen, over a dim: a [header], then [choices].
@@ -167,12 +168,17 @@ fun MenuCard(
                 ) {
                     Row(Modifier.padding(start = 12.dp, top = 8.dp, bottom = 12.dp), verticalAlignment = Alignment.CenterVertically, content = header)
                     for ((i, choice) in choices.withIndex()) {
+                        // A hairline sets the destructive choices apart from the rest
+                        if (choice.warning && i > 0 && !choices[i - 1].warning) {
+                            Box(Modifier.padding(horizontal = 12.dp, vertical = 4.dp).fillMaxWidth().height(1.dp).background(Palette.TextPrimary.copy(alpha = 0.1f)))
+                        }
                         MenuItem(
                             choice.title,
                             { chosen = choice; close() },
                             if (i == 0) Modifier.focusRequester(first) else Modifier,
                             hint = choice.hint,
                             warning = choice.warning,
+                            icon = choice.icon,
                         )
                     }
                 }
@@ -188,6 +194,7 @@ private fun MenuItem(
     modifier: Modifier = Modifier,
     hint: String? = null,
     warning: Boolean = false,
+    icon: MenuIcon? = null,
 ) {
     val interaction = remember { MutableInteractionSource() }
     val hovered by interaction.collectIsHoveredAsState()
@@ -197,7 +204,7 @@ private fun MenuItem(
     val scale by animateFloatAsState(if (active) 1.02f else 1f, label = "menuScale")
     val rest = if (warning) Color(0xFFFFA8A8) else Palette.TextPrimary
     val text by animateColorAsState(if (active) (if (warning) Color(0xFFC92A2A) else Palette.Ink) else rest, tween(140), label = "menuText")
-    Column(
+    Row(
         modifier
             .fillMaxWidth()
             .graphicsLayer {
@@ -209,11 +216,18 @@ private fun MenuItem(
             .onFocusChanged { focused = it.isFocused }
             .clickable(interactionSource = interaction, indication = null, onClick = onClick)
             .padding(horizontal = 20.dp, vertical = 12.dp),
+        verticalAlignment = Alignment.CenterVertically,
     ) {
-        Text(title, color = text, fontSize = 19.sp, fontWeight = FontWeight.Medium)
-        if (hint != null) {
-            Spacer(Modifier.height(1.dp))
-            Text(hint, color = text.copy(alpha = 0.6f), fontSize = 14.sp)
+        if (icon != null) {
+            Box(Modifier.size(20.dp).testTag("menuIcon")) { icon(text, 20.dp) }
+            Spacer(Modifier.width(12.dp))
+        }
+        Column {
+            Text(title, color = text, fontSize = 19.sp, fontWeight = FontWeight.Medium)
+            if (hint != null) {
+                Spacer(Modifier.height(1.dp))
+                Text(hint, color = text.copy(alpha = 0.6f), fontSize = 14.sp)
+            }
         }
     }
 }
