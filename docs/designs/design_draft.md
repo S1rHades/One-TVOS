@@ -105,6 +105,107 @@ What could argue against doing this round at all:
 *   **The greeting.** unslop prefers the context ("Friday evening") to a greeting
     ("Good afternoon"); it is a feature, so it stays unless the author says.
 
+### Technical Plan
+
+All TV changes are in `app/src/main/java/app/pill/launcher/ui`. No new files are
+needed except one test; no new dependencies.
+
+#### T1. Widgets move like favourites
+
+Today a favourite's move mode lives in `LauncherScreen.kt`: `var moving: String?`
+holds the package being moved, `FavoritesRow.kt` gives that tile an
+`onPreviewKeyEvent` that turns Left and Right into `onMove` and OK or Back into
+`onMoveDone`, and draws `MoveArrows` over it. Widgets have none of this: the
+widget menu (`LauncherScreen.kt`, the `MenuCard` built from `widgetMenu`) adds
+"Move left" and "Move right" lines that each rewrite `settings.widgets` once.
+
+```text
+ Today                                   Proposed
+ hold OK on a favourite                  hold OK on a favourite or a widget
+   -> moving = pkg                         -> app menu / widget menu
+   -> Left/Right: swap in pins                 "Move" line (widgets, as apps have)
+   -> OK/Back: moving = null               -> moving = that item
+ hold OK on a widget                       -> Left/Right: swap in its list
+   -> menu: Move left | Move right         -> OK/Back: moving = null, save
+        (one step, menu closes)
+```
+
+*   The widget menu loses "Move left" and "Move right" and gains one "Move" line.
+*   `WidgetRow` (in `WidgetCards.kt`) takes a `moving` widget and the same key
+    handling as a moving favourite, and draws `MoveArrows` over the card.
+*   Each Left or Right swaps the widget with its neighbour in
+    `settings.widgets` (reusing the `rowStep` the menu lines use today, so right
+    to left languages still move the way the screen reads). `LazyRow`'s
+    `animateItem` already animates the swap.
+*   While a widget moves, the hold-to-jump keys stay off, as they do for a
+    moving favourite (`LauncherScreen.kt` checks `moving != null`).
+
+> **Decision for the author (T1 state).** Where the "what is moving" state
+> lives is open; see the question asked with this section.
+
+#### T2. Menus with icons
+
+Every hold-OK menu is a `MenuCard` built from a list of `MenuChoice(title, hint,
+warning, act)` (`AppMenu.kt`). Six places build one: the app menu, the widget
+menu, the file menu, the web page menu, and two questions (delete an APK, accept
+a file from a phone).
+
+*   `MenuChoice` gains an `icon` (a small drawn line icon, the same stroke as
+    `SearchIcon` and `GearIcon` in `SettingsPill.kt`).
+*   `MenuItem` draws the icon in an 18 dp box before the title, coloured like
+    the title.
+*   `MenuCard` puts every `warning` choice last, after a hairline divider.
+*   "Rename..." becomes "Rename…" (and its French and Arabic entries).
+*   About eight new icons, drawn on a `Canvas` like the existing ones: star,
+    pencil, info, trash, move, gear, check, open. The two questions keep their
+    words-only answers (Delete, Keep), since a yes/no needs no shape.
+
+#### T3. Settings in two panes
+
+`SettingsPanel.kt` keeps `var page` (null for the list of categories,
+otherwise that category's page) and draws either the list or the page in one
+column, sliding between them.
+
+```text
+ Today (one column, page replaces list)     Proposed (two panes)
+ +----------------------------+            +-------------+-----------------------+
+ | Settings                   |            | Settings    | Home screen           |
+ | > Home screen              |   OK  ->   | > Home scr. |  Photos      Every 20 s|
+ |   Widgets                  |            |   Widgets   |  Scroll      On        |
+ |   ...                      |            |   ...       |  Idle screen 2 min     |
+ +----------------------------+            +-------------+-----------------------+
+                                              Up/Down: preview the section on the right
+                                              Right or OK: into its rows; Back: out
+```
+
+*   The panel widens from about 40% to about 70% of the screen and draws the
+    category list on the left at all times, the focused category's page on the
+    right.
+*   Moving Up and Down in the list shows that category's page at once (a
+    preview, not focused). Right or OK moves focus into it; Back returns to the
+    list, a second Back closes Settings, as today.
+*   Each row shows its current value at the right edge. Most rows already have
+    a summary line; it moves from under the title to the right.
+*   **The risk:** the Widgets pages use the home screen as a live preview and so
+    do not dim it (`customizing` in `SettingsPanel.kt`). A 70% panel would hide
+    the preview. The Widgets pages keep today's narrow single column; only the
+    other categories use two panes.
+
+#### T4. A floor for text size
+
+*   Raise the 15 sizes at 12 sp or less to 13 sp (or the author's floor).
+*   A unit test in `DataTest` reads the `ui` sources and fails on any
+    `fontSize = N.sp` or `lineStyle(N.sp` below the floor. It is a source scan,
+    not a render check: a size computed at run time escapes it, which is
+    accepted because the code has none today.
+
+#### T5. Press counts
+
+The 4.7 press counts (open an app, search "maps", reach Settings) are re-run by
+hand against the screenshot tests' key presses and written into the pull request.
+T3 adds one press to reach a setting inside a category only if Right is needed
+after OK; the plan above makes OK go straight in, so the count stays the same.
+
 --------------------------------------------------------------------------------
 
 ## Part B: the phone page
@@ -232,3 +333,34 @@ What the rebuild puts at risk, stated before any benefit:
     sheet?
 *   **Arabic and French.** The TV app is translated; the phone page is English
     only today. Does the rebuild keep that, or take the TV's language?
+
+### Technical Plan
+
+```text
+ phone/ (new, not shipped)            CI (build.yml)                    APK
+ +----------------------+   npm ci    +------------------------+       +-----------------+
+ | src/App.tsx          |  -------->  | npm run build           |  -->  | assets/share/   |
+ | src/handoff.js       |             | -> one index.html       |       |   index.html    |
+ | package.json (pinned)|             | git diff --exit-code    |       | served by       |
+ +----------------------+             | size check              |       | FileShare.kt    |
+                                      +------------------------+       +-----------------+
+```
+
+*   A new `phone/` folder holds the page's source: React, `@astryxdesign/core`
+    and the CLI pinned to one exact version, the Handoff figure from
+    `docs/designs/hairline/handoff.js` with the Hairline kernel, and a small
+    `api.ts` that keeps today's calls word for word (`/api/pair`, `/api/files`,
+    `/api/file`, `/api/upload`, `/api/link`, the token header).
+*   `npm run build` bundles everything into one `index.html` with the script and
+    styles inlined, and writes it to `app/src/main/assets/share/index.html`.
+*   `FileShare.kt` does not change: it already reads that file and serves it.
+*   CI gains a job step before Gradle: set up Node, `npm ci`, `npm run build`,
+    then fail if the result is over the size budget.
+*   A Playwright test (`phone/test/flows.spec.ts`) serves the built file from a
+    fake server that answers the five calls, and walks pairing, listing,
+    downloading, uploading with progress and sending a link (goal P1).
+*   Hallmark's `sloplint --render` runs on the built file in the same job (P2).
+
+> **Decision for the author (P4).** Whether the built page is committed to the
+> repository or produced only in CI is asked after Part A's decision.
+
